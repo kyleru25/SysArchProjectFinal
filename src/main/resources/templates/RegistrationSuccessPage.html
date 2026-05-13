@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration Success</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy: #0f2027;
+            --mid: #203a43;
+            --teal: #2c5364;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+            --success-bg: #dcfce7;
+            --success-text: #15803d;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(56,189,248,0.10), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(44,83,100,0.12), transparent 35%),
+                var(--bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            overflow: hidden;
+        }
+
+        .container {
+            background: var(--card);
+            width: 100%;
+            max-width: 430px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 50px rgba(15, 32, 39, 0.12);
+            overflow: hidden;
+            text-align: center;
+            transition: transform 0.45s ease, opacity 0.45s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            padding: 28px 30px;
+        }
+
+        .title {
+            font-size: 30px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.72);
+        }
+
+        .content {
+            padding: 34px 30px 30px;
+        }
+
+        .success-icon {
+            width: 74px;
+            height: 74px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: var(--success-bg);
+            color: var(--success-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            box-shadow: 0 10px 22px rgba(21, 128, 61, 0.12);
+        }
+
+        .message {
+            font-size: 14px;
+            color: var(--text);
+            margin-bottom: 26px;
+            line-height: 1.7;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 13px 16px;
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 8px 18px rgba(32, 58, 67, 0.22);
+            transition: opacity 0.18s, transform 0.14s;
+        }
+
+        .btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .back {
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        .back a {
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 700;
+            transition: color 0.18s;
+        }
+
+        .back a:hover {
+            color: var(--teal);
+        }
+
+        .transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 45%, #2c5364 100%);
+        }
+
+        .transition-overlay.up {
+            transform: translateY(100%);
+        }
+
+        .transition-overlay.right {
+            transform: translateX(-100%);
+        }
+
+        .transition-overlay.animate-up {
+            animation: closeUp 0.7s ease forwards;
+        }
+
+        .transition-overlay.animate-right {
+            animation: closeRight 0.7s ease forwards;
+        }
+
+        @keyframes closeUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes closeRight {
+            from {
+                transform: translateX(-100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .container.fade-out-up {
+            transform: translateY(-30px) scale(0.98);
+            opacity: 0.45;
+        }
+
+        .container.fade-out-right {
+            transform: translateX(30px) scale(0.98);
+            opacity: 0.45;
+        }
+
+        @media (max-width: 560px) {
+            .header,
+            .content {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .title {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="transition-overlay up" id="transitionUp"></div>
+    <div class="transition-overlay right" id="transitionRight"></div>
+
+    <div class="container" id="successCard">
+        <div class="header">
+            <div class="title">SYSTEC</div>
+            <div class="subtitle">Clinical Duty Management System</div>
+        </div>
+
+        <div class="content">
+            <div class="success-icon">✓</div>
+
+            <div class="message">
+                <span th:text="${registrationType != null ? registrationType : 'Student'}">Student</span> account has been successfully created.
+                <br><br>
+                You may now login using your credentials.
+            </div>
+
+            <a th:href="@{/}" class="btn nav-link" data-transition="up">
+                Proceed to Login
+            </a>
+
+            <div class="back">
+                <a th:href="@{/studentSignUp}" class="nav-link" data-transition="right">
+                    Create another account
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const navLinks = document.querySelectorAll('.nav-link');
+        const transitionUp = document.getElementById('transitionUp');
+        const transitionRight = document.getElementById('transitionRight');
+        const successCard = document.getElementById('successCard');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                const href = this.getAttribute('href');
+                const transitionType = this.getAttribute('data-transition');
+
+                if (transitionType === 'up') {
+                    successCard.classList.add('fade-out-up');
+                    transitionUp.classList.add('animate-up');
+                } else if (transitionType === 'right') {
+                    successCard.classList.add('fade-out-right');
+                    transitionRight.classList.add('animate-right');
+                }
+
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 650);
+            });
+        });
+    </script>
+
+</body>
+</html>

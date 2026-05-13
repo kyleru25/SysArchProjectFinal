@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Systec Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy: #0f2027;
+            --mid: #203a43;
+            --teal: #2c5364;
+            --accent: #38bdf8;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+            --danger-bg: #fee2e2;
+            --danger-text: #b91c1c;
+            --radius: 18px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(56,189,248,0.10), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(44,83,100,0.12), transparent 35%),
+                var(--bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .page-container {
+            width: 100%;
+            max-width: 1280px;
+            min-height: 700px;
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 26px;
+            align-items: stretch;
+        }
+
+        .showcase-panel {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #eaf4fb 0%, #f8fbfd 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 50px rgba(15, 32, 39, 0.10);
+            padding: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .showcase-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(10px);
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .glow-1 {
+            width: 220px;
+            height: 220px;
+            background: rgba(56, 189, 248, 0.18);
+            top: -40px;
+            left: -30px;
+        }
+
+        .glow-2 {
+            width: 260px;
+            height: 260px;
+            background: rgba(44, 83, 100, 0.12);
+            bottom: -70px;
+            right: -40px;
+        }
+
+        .medical-stage {
+            position: relative;
+            width: 100%;
+            min-height: 520px;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            border: 2px dashed rgba(44, 83, 100, 0.12);
+            z-index: 1;
+        }
+
+        .orbit-ring.small {
+            width: 270px;
+            height: 270px;
+            border-style: solid;
+            border-color: rgba(56, 189, 248, 0.10);
+        }
+
+        .medical-item {
+            position: absolute;
+            width: 170px;
+            min-height: 150px;
+            background: rgba(255,255,255,0.92);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 14px 28px rgba(15, 32, 39, 0.10);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px 16px;
+            z-index: 2;
+            backdrop-filter: blur(6px);
+            animation: floaty 5s ease-in-out infinite;
+        }
+
+        .medical-item.item-syringe {
+            top: 16%;
+            left: 10%;
+            animation-delay: 0s;
+            transform: rotate(-8deg);
+        }
+
+        .medical-item.item-stethoscope {
+            top: 8%;
+            right: 11%;
+            animation-delay: 0.6s;
+            transform: rotate(6deg);
+        }
+
+        .medical-item.item-bandaid {
+            bottom: 12%;
+            left: 18%;
+            animation-delay: 1.2s;
+            transform: rotate(8deg);
+        }
+
+        .medical-item.item-capsule {
+            bottom: 14%;
+            right: 15%;
+            animation-delay: 1.8s;
+            transform: rotate(-6deg);
+        }
+
+        @keyframes floaty {
+            0%, 100% {
+                translate: 0 0;
+            }
+            50% {
+                translate: 0 -12px;
+            }
+        }
+
+        .item-icon {
+            font-size: 52px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .eyes {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .eye-ball {
+            width: 18px;
+            height: 18px;
+            background: #ffffff;
+            border: 2px solid #d8e1ea;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil {
+            width: 7px;
+            height: 7px;
+            background: #1e293b;
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.06s linear;
+        }
+
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 24px 50px rgba(15, 32, 39, 0.12);
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            padding: 28px 30px;
+        }
+
+        .title {
+            font-size: 30px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.72);
+        }
+
+        .login-body {
+            padding: 30px;
+        }
+
+        .form-heading {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .form-subheading {
+            font-size: 13.5px;
+            color: var(--muted);
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #fecaca;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #f8fbfd;
+            transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(44, 83, 100, 0.10);
+            background: #ffffff;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 46px;
+        }
+
+        .eye {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--muted);
+            user-select: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px 18px;
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 8px 18px rgba(32, 58, 67, 0.22);
+            transition: opacity 0.18s, transform 0.14s;
+        }
+
+        .login-btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .signup {
+            margin-top: 20px;
+            font-size: 13.5px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .signup a {
+            color: var(--mid);
+            text-decoration: none;
+            font-weight: 800;
+            transition: color 0.18s;
+        }
+
+        .signup a:hover {
+            color: var(--teal);
+        }
+
+        @media (max-width: 1050px) {
+            .page-container {
+                grid-template-columns: 1fr;
+                max-width: 760px;
+            }
+
+            .showcase-panel {
+                min-height: 560px;
+            }
+
+            .login-wrapper {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 18px;
+            }
+
+            .showcase-panel {
+                padding: 24px;
+                min-height: 520px;
+            }
+
+            .medical-item {
+                width: 145px;
+                min-height: 135px;
+            }
+
+            .item-icon {
+                font-size: 44px;
+            }
+
+            .orbit-ring {
+                width: 300px;
+                height: 300px;
+            }
+
+            .orbit-ring.small {
+                width: 190px;
+                height: 190px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .showcase-panel {
+                min-height: 480px;
+            }
+
+            .medical-stage {
+                min-height: 320px;
+            }
+
+            .medical-item {
+                width: 125px;
+                min-height: 120px;
+                padding: 16px 12px 14px;
+            }
+
+            .item-icon {
+                font-size: 36px;
+            }
+
+            .login-header,
+            .login-body {
+                padding: 22px 20px;
+            }
+
+            .title {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <div class="showcase-panel">
+        <div class="showcase-glow glow-1"></div>
+        <div class="showcase-glow glow-2"></div>
+
+        <div class="medical-stage">
+            <div class="orbit-ring"></div>
+            <div class="orbit-ring small"></div>
+
+            <div class="medical-item item-syringe">
+                <div class="item-icon">💉</div>
+                <div class="eyes">
+                    <div class="eye-ball"><div class="pupil"></div></div>
+                    <div class="eye-ball"><div class="pupil"></div></div>
+                </div>
+            </div>
+
+            <div class="medical-item item-stethoscope">
+                <div class="item-icon">🩺</div>
+                <div class="eyes">
+                    <div class="eye-ball"><div class="pupil"></div></div>
+                    <div class="eye-ball"><div class="pupil"></div></div>
+                </div>
+            </div>
+
+            <div class="medical-item item-bandaid">
+                <div class="item-icon">🩹</div>
+                <div class="eyes">
+                    <div class="eye-ball"><div class="pupil"></div></div>
+                    <div class="eye-ball"><div class="pupil"></div></div>
+                </div>
+            </div>
+
+            <div class="medical-item item-capsule">
+                <div class="item-icon">💊</div>
+                <div class="eyes">
+                    <div class="eye-ball"><div class="pupil"></div></div>
+                    <div class="eye-ball"><div class="pupil"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="title">SYSTEC</div>
+                <div class="subtitle">Clinical Duty Management System</div>
+            </div>
+
+            <div class="login-body">
+                <div class="form-heading">Sign in to your account</div>
+                <div class="form-subheading">
+                    Enter your username and password to continue.
+                </div>
+
+                <div class="error" th:if="${error}">
+                    Invalid username or password
+                </div>
+
+                <form th:action="@{/}" method="post" th:object="${loginRequest}">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input type="text" th:field="*{username}" placeholder="Enter username">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" th:field="*{password}" id="password" placeholder="Enter password">
+                            <span class="eye" onclick="togglePassword()" id="eye">👁</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-btn">LOGIN</button>
+                </form>
+
+                <div class="signup">
+                    Student? <a th:href="@{/studentSignUp}">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function togglePassword() {
+        var password = document.getElementById("password");
+        var eye = document.getElementById("eye");
+
+        if (password.type === "password") {
+            password.type = "text";
+            eye.textContent = "🙈";
+        } else {
+            password.type = "password";
+            eye.textContent = "👁";
+        }
+    }
+
+    const eyeBalls = document.querySelectorAll('.eye-ball');
+
+    document.addEventListener('mousemove', function (e) {
+        eyeBalls.forEach(function (eyeBall) {
+            const pupil = eyeBall.querySelector('.pupil');
+            const rect = eyeBall.getBoundingClientRect();
+
+            const eyeCenterX = rect.left + rect.width / 2;
+            const eyeCenterY = rect.top + rect.height / 2;
+
+            const angle = Math.atan2(e.clientY - eyeCenterY, e.clientX - eyeCenterX);
+            const maxMove = 4;
+
+            const moveX = Math.cos(angle) * maxMove;
+            const moveY = Math.sin(angle) * maxMove;
+
+            pupil.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px))`;
+        });
+    });
+
+    document.addEventListener('mouseleave', function () {
+        eyeBalls.forEach(function (eyeBall) {
+            const pupil = eyeBall.querySelector('.pupil');
+            pupil.style.transform = 'translate(-50%, -50%)';
+        });
+    });
+</script>
+
+</body>
+</html>

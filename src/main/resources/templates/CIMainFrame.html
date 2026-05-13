@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Instructor Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+            color: #1e293b;
+        }
+
+        .page {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 28px 0 48px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            background: rgba(255, 255, 255, .96);
+            border-radius: 22px;
+            padding: 22px 24px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, .16);
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            color: #64748b;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .76rem;
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.6rem, 3vw, 2.4rem);
+            color: #0f172a;
+        }
+
+        .welcome {
+            margin: 8px 0 0;
+            color: #475569;
+        }
+
+        .logout {
+            color: white;
+            background: #203a43;
+            padding: 11px 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card, .main-card {
+            background: rgba(255, 255, 255, .96);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 16px 34px rgba(0, 0, 0, .14);
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: .86rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .stat-value {
+            margin-top: 10px;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .stat-note {
+            margin-top: 8px;
+            color: #64748b;
+            font-size: .92rem;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .card-title {
+            margin: 0 0 6px;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .card-subtitle {
+            margin: 0 0 18px;
+            color: #64748b;
+        }
+
+        .map-frame {
+            width: 100%;
+            height: 370px;
+            border: 0;
+            border-radius: 18px;
+            background: #e2e8f0;
+        }
+
+        .map-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .info-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px;
+            background: #f8fafc;
+        }
+
+        .info-label {
+            color: #64748b;
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            color: #0f172a;
+            font-weight: 800;
+            line-height: 1.35;
+        }
+
+        .calendar-card {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .date-list {
+            display: grid;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .date-item {
+            width: 100%;
+            border: 1px solid #dbe4ea;
+            background: white;
+            border-radius: 15px;
+            padding: 12px 14px;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .date-item:hover, .date-item.active {
+            border-color: #2c5364;
+            box-shadow: 0 8px 18px rgba(44, 83, 100, .16);
+        }
+
+        .date-left span {
+            display: block;
+        }
+
+        .day-name {
+            font-size: .78rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: 700;
+        }
+
+        .badge {
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: .72rem;
+            font-weight: 900;
+            background: #e2e8f0;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .badge.assigned {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .details {
+            margin-top: 16px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .detail-box {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 12px;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-size: .74rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .attendance-section {
+            margin-top: 18px;
+        }
+
+        .flash-message {
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-weight: 800;
+        }
+
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .flash-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .attendance-duty-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            background: #f8fafc;
+            padding: 16px;
+            margin-top: 14px;
+        }
+
+        .attendance-duty-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .attendance-duty-title {
+            font-weight: 900;
+            color: #0f172a;
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+
+        .attendance-duty-meta {
+            color: #64748b;
+            font-size: .9rem;
+            line-height: 1.45;
+        }
+
+        .attendance-table-wrap {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 640px;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .attendance-table th {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .attendance-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .attendance-check {
+            width: 18px;
+            height: 18px;
+        }
+
+        .save-attendance-btn {
+            margin-top: 14px;
+            border: 0;
+            border-radius: 999px;
+            background: #203a43;
+            color: white;
+            padding: 11px 18px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .save-attendance-btn:hover {
+            background: #0f2027;
+        }
+
+        .empty-note {
+            background: white;
+            border: 1px dashed #cbd5e1;
+            color: #64748b;
+            border-radius: 14px;
+            padding: 14px;
+            font-weight: 700;
+        }
+
+
+        @media (max-width: 900px) {
+            .stats-grid, .layout-grid, .map-info {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="topbar">
+        <div>
+            <div class="eyebrow">Clinical Instructor Portal</div>
+            <h1>Duty Monitoring Calendar</h1>
+            <p class="welcome">
+                Welcome,
+                <strong th:text="${loggedInCI.firstName + ' ' + loggedInCI.lastName}">Clinical Instructor</strong>.
+                Select a date to see your assigned hospital, section, cluster, and duty time.
+            </p>
+        </div>
+        <a class="logout" th:href="@{/logout}">Logout</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Assigned Days</div>
+            <div class="stat-value" th:text="${assignedDutyCount != null ? assignedDutyCount : 0}">0</div>
+            <div class="stat-note">All duty dates assigned to this CI account.</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Upcoming / Active</div>
+            <div class="stat-value" th:text="${upcomingDutyCount != null ? upcomingDutyCount : 0}">0</div>
+            <div class="stat-note">Duty dates still marked as assigned.</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" th:text="${completedDutyCount != null ? completedDutyCount : 0}">0</div>
+            <div class="stat-note">Duty dates already completed.</div>
+        </div>
+    </div>
+
+    <div class="layout-grid">
+        <div class="main-card">
+            <h2 class="card-title">Assigned Duty Location Map</h2>
+            <p class="card-subtitle">The map changes based on the selected duty date.</p>
+
+            <iframe
+                id="dutyMapFrame"
+                class="map-frame"
+                th:src="${assignedDutyAddress != null ? 'https://maps.google.com/maps?q=' + assignedDutyAddress + '&output=embed' : 'https://www.openstreetmap.org/export/embed.html?bbox=123.877%2C10.289%2C123.903%2C10.308&layer=mapnik&marker=10.298%2C123.889'}"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=123.877%2C10.289%2C123.903%2C10.308&layer=mapnik&marker=10.298%2C123.889">
+            </iframe>
+
+            <div class="map-info">
+                <div class="info-box">
+                    <div class="info-label">Duty Place</div>
+                    <div class="info-value" id="mapAssignedPlace"
+                         th:text="${assignedDutyPlace != null ? assignedDutyPlace : 'No duty place assigned yet'}">
+                        No duty place assigned yet
+                    </div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">Address</div>
+                    <div class="info-value" id="mapAssignedAddress"
+                         th:text="${assignedDutyAddress != null ? assignedDutyAddress : 'Assigned duty address will appear here.'}">
+                        Assigned duty address will appear here.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <h2 class="card-title">Assigned Dates</h2>
+            <p class="card-subtitle">Choose a duty date to view the section and cluster you will monitor.</p>
+
+            <div class="calendar-card">
+                <div class="date-list" id="dateList"></div>
+
+                <div class="details">
+                    <div class="detail-box">
+                        <div class="detail-label">Selected Date</div>
+                        <div class="detail-value" id="detailDate">Select a date</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value" id="detailStatus">No duty selected</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Hospital / Duty Place</div>
+                        <div class="detail-value" id="detailPlace">No duty place assigned</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Address</div>
+                        <div class="detail-value" id="detailAddress">No address available</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Section and Cluster</div>
+                        <div class="detail-value" id="detailSectionCluster">No section/cluster assigned</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Students to Monitor</div>
+                        <div class="detail-value" id="detailStudentCount">0</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Duty Time</div>
+                        <div class="detail-value" id="detailTime">No time assigned</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Shift</div>
+                        <div class="detail-value" id="detailShift">No shift assigned</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="main-card attendance-section">
+        <h2 class="card-title">Student Attendance / Absence Marking</h2>
+        <p class="card-subtitle">
+            Open the assigned duty date below, check the students who are absent, then save. Students not checked will be recorded as present.
+        </p>
+
+        <div class="flash-message flash-success" th:if="${attendanceSuccess != null}" th:text="${attendanceSuccess}">
+            Attendance saved.
+        </div>
+        <div class="flash-message flash-error" th:if="${attendanceError != null}" th:text="${attendanceError}">
+            Attendance error.
+        </div>
+
+        <th:block th:if="${ciAttendanceSheets != null and !#lists.isEmpty(ciAttendanceSheets)}">
+            <div class="attendance-duty-card" th:each="sheet : ${ciAttendanceSheets}">
+                <div class="attendance-duty-head">
+                    <div>
+                        <div class="attendance-duty-title">
+                            <span th:text="${sheet.date}">2026-05-13</span>
+                            —
+                            <span th:text="${sheet.place}">Hospital</span>
+                        </div>
+                        <div class="attendance-duty-meta">
+                            <span th:text="${sheet.sectionClusterLabel}">3 Year - Section A / Cluster 1</span><br>
+                            <span th:text="${sheet.shift}">Morning</span>
+                            ·
+                            <span th:text="${sheet.reportingTime}">7:00 AM</span>
+                            -
+                            <span th:text="${sheet.endTime}">3:00 PM</span><br>
+                            <span th:text="${sheet.address}">Hospital address</span>
+                        </div>
+                    </div>
+                    <span class="badge assigned">CI Duty</span>
+                </div>
+
+                <form th:action="@{/ciMainPage/attendance}" method="post">
+                    <input type="hidden" name="dutyId" th:value="${sheet.dutyId}">
+
+                    <div class="empty-note" th:if="${sheet.students == null or #lists.isEmpty(sheet.students)}">
+                        No students are connected to this section and cluster yet. Assign students to this cluster first.
+                    </div>
+
+                    <div class="attendance-table-wrap" th:if="${sheet.students != null and !#lists.isEmpty(sheet.students)}">
+                        <table class="attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Current Status</th>
+                                    <th>Mark Absent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="student : ${sheet.students}">
+                                    <td th:text="${student.studentId}">1001</td>
+                                    <td th:text="${student.studentName}">Student Name</td>
+                                    <td th:text="${student.statusLabel}">NOT MARKED</td>
+                                    <td>
+                                        <input type="hidden" name="studentIds" th:value="${student.studentId}">
+                                        <input class="attendance-check"
+                                               type="checkbox"
+                                               name="absentStudentIds"
+                                               th:value="${student.studentId}"
+                                               th:checked="${student.absent}">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button class="save-attendance-btn" type="submit" th:if="${sheet.students != null and !#lists.isEmpty(sheet.students)}">
+                        Save Attendance for This Duty
+                    </button>
+                </form>
+            </div>
+        </th:block>
+
+        <div class="empty-note" th:if="${ciAttendanceSheets == null or #lists.isEmpty(ciAttendanceSheets)}">
+            No duty assignment is connected to this clinical instructor yet.
+        </div>
+    </div>
+
+
+    <div id="ciDutyScheduleData" class="hidden">
+        <th:block th:if="${ciDutySchedules != null and !#lists.isEmpty(ciDutySchedules)}">
+            <div th:each="duty : ${ciDutySchedules}"
+                 class="duty-item"
+                 th:attr="data-date=${duty.date},
+                          data-place=${duty.place},
+                          data-address=${duty.address},
+                          data-shift=${duty.shift},
+                          data-reporting=${duty.reportingTime},
+                          data-end=${duty.endTime},
+                          data-section-cluster=${duty.sectionClusterLabel},
+                          data-students=${duty.numberOfStudents},
+                          data-status=${duty.status}">
+            </div>
+        </th:block>
+
+        <th:block th:if="${ciDutySchedules == null or #lists.isEmpty(ciDutySchedules)}">
+            <div class="duty-item"
+                 th:attr="data-date=${assignedDutyDate != null ? assignedDutyDate : ''},
+                          data-place=${assignedDutyPlace != null ? assignedDutyPlace : ''},
+                          data-address=${assignedDutyAddress != null ? assignedDutyAddress : ''},
+                          data-shift=${assignedShift != null ? assignedShift : ''},
+                          data-reporting=${assignedReportingTime != null ? assignedReportingTime : ''},
+                          data-end=${assignedEndTime != null ? assignedEndTime : ''},
+                          data-section-cluster=${assignedSectionCluster != null ? assignedSectionCluster : ''},
+                          data-students=${assignedNumberOfStudents != null ? assignedNumberOfStudents : 0},
+                          data-status=${assignedDutyPlace != null ? 'ASSIGNED' : ''}">
+            </div>
+        </th:block>
+    </div>
+</div>
+
+<script>
+    function normalizeDateKey(value) {
+        if (!value) return '';
+        const trimmed = String(value).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+        const parsed = new Date(trimmed);
+        if (!isNaN(parsed.getTime())) {
+            return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+        }
+        return trimmed.toLowerCase();
+    }
+
+    function displayDate(isoDate) {
+        const date = new Date(isoDate + 'T00:00:00');
+        if (isNaN(date.getTime())) return isoDate;
+        return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function dayName(isoDate) {
+        const date = new Date(isoDate + 'T00:00:00');
+        if (isNaN(date.getTime())) return '';
+        return date.toLocaleDateString('en-US', { weekday: 'long' });
+    }
+
+    const dutyMap = {};
+    document.querySelectorAll('#ciDutyScheduleData .duty-item').forEach(node => {
+        const key = normalizeDateKey(node.dataset.date);
+        if (!key) return;
+        dutyMap[key] = {
+            date: key,
+            status: node.dataset.status || 'ASSIGNED',
+            place: node.dataset.place || '',
+            address: node.dataset.address || '',
+            shift: node.dataset.shift || '',
+            reporting: node.dataset.reporting || '',
+            end: node.dataset.end || '',
+            sectionCluster: node.dataset.sectionCluster || '',
+            students: node.dataset.students || '0'
+        };
+    });
+
+    const dateList = document.getElementById('dateList');
+    const dutyMapFrame = document.getElementById('dutyMapFrame');
+    const mapAssignedPlace = document.getElementById('mapAssignedPlace');
+    const mapAssignedAddress = document.getElementById('mapAssignedAddress');
+    const detailDate = document.getElementById('detailDate');
+    const detailStatus = document.getElementById('detailStatus');
+    const detailPlace = document.getElementById('detailPlace');
+    const detailAddress = document.getElementById('detailAddress');
+    const detailSectionCluster = document.getElementById('detailSectionCluster');
+    const detailStudentCount = document.getElementById('detailStudentCount');
+    const detailTime = document.getElementById('detailTime');
+    const detailShift = document.getElementById('detailShift');
+
+    function updateMap(duty) {
+        if (duty && duty.address) {
+            dutyMapFrame.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(duty.address) + '&output=embed';
+            mapAssignedPlace.textContent = duty.place || 'Duty place not specified';
+            mapAssignedAddress.textContent = duty.address;
+        } else {
+            mapAssignedPlace.textContent = 'No duty place assigned yet';
+            mapAssignedAddress.textContent = 'Assigned duty address will appear here.';
+        }
+    }
+
+    function showDuty(dateKey, button) {
+        document.querySelectorAll('.date-item').forEach(item => item.classList.remove('active'));
+        if (button) button.classList.add('active');
+
+        const duty = dutyMap[dateKey];
+        detailDate.textContent = displayDate(dateKey);
+
+        if (!duty) {
+            detailStatus.textContent = 'No duty assigned';
+            detailPlace.textContent = 'No duty place assigned';
+            detailAddress.textContent = 'No address available';
+            detailSectionCluster.textContent = 'No section/cluster assigned';
+            detailStudentCount.textContent = '0';
+            detailTime.textContent = 'No time assigned';
+            detailShift.textContent = 'No shift assigned';
+            updateMap(null);
+            return;
+        }
+
+        detailStatus.textContent = duty.status || 'Assigned';
+        detailPlace.textContent = duty.place || 'Duty place not specified';
+        detailAddress.textContent = duty.address || 'No address available';
+        detailSectionCluster.textContent = duty.sectionCluster || 'No section/cluster assigned';
+        detailStudentCount.textContent = duty.students || '0';
+        detailTime.textContent = `${duty.reporting || 'No start time'} - ${duty.end || 'No end time'}`;
+        detailShift.textContent = duty.shift || 'No shift assigned';
+        updateMap(duty);
+    }
+
+    function buildDates() {
+        const assignedDates = Object.keys(dutyMap).sort();
+        const datesToShow = assignedDates.length > 0 ? assignedDates : (() => {
+            const generated = [];
+            const today = new Date();
+            for (let i = 0; i < 14; i++) {
+                const date = new Date();
+                date.setDate(today.getDate() + i);
+                generated.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`);
+            }
+            return generated;
+        })();
+
+        datesToShow.forEach((dateKey, index) => {
+            const duty = dutyMap[dateKey];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'date-item';
+            btn.innerHTML = `
+                <span class="date-left">
+                    <span>${displayDate(dateKey)}</span>
+                    <span class="day-name">${dayName(dateKey)}</span>
+                </span>
+                <span class="badge ${duty ? 'assigned' : ''}">${duty ? 'Assigned' : 'No Duty'}</span>
+            `;
+            btn.addEventListener('click', () => showDuty(dateKey, btn));
+            dateList.appendChild(btn);
+
+            if (index === 0) {
+                showDuty(dateKey, btn);
+            }
+        });
+    }
+
+    buildDates();
+</script>
+</body>
+</html>

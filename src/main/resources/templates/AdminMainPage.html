@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>AdminMainPage</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy: #0f2027;
+            --mid: #203a43;
+            --teal: #2c5364;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(56,189,248,0.10), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(44,83,100,0.12), transparent 35%),
+                var(--bg);
+            min-height: 100vh;
+            padding: 24px;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .page-wrapper {
+            max-width: 1360px;
+            margin: 0 auto;
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+
+        .page-wrapper.page-fade-out {
+            transform: translateX(24px);
+            opacity: 0.5;
+        }
+
+        .page-exit-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 45%, #2c5364 100%);
+            z-index: 9999;
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        .page-exit-overlay.animate {
+            animation: exitLeftToRight 0.65s ease forwards;
+        }
+
+        @keyframes exitLeftToRight {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        .top-bar {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            border-radius: 20px;
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 14px 34px rgba(15, 32, 39, 0.18);
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand-block {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .brand-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.4px;
+        }
+
+        .brand-subtitle {
+            font-size: 13px;
+            color: rgba(255,255,255,0.72);
+        }
+
+        .profile-area {
+            position: relative;
+        }
+
+        .profile-toggle {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 12px 8px 8px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.18s;
+            backdrop-filter: blur(4px);
+        }
+
+        .profile-toggle:hover {
+            background: rgba(255,255,255,0.18);
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: var(--mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            font-weight: 800;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.45);
+        }
+
+        .profile-drawer {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 220px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 14px 34px rgba(0,0,0,0.12);
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(20px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            z-index: 30;
+        }
+
+        .profile-area.open .profile-drawer {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+
+        .profile-drawer-head {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fbfd;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .profile-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .profile-role {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .profile-drawer a {
+            display: block;
+            padding: 13px 15px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 13.5px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.14s;
+        }
+
+        .profile-drawer a:last-child {
+            border-bottom: none;
+        }
+
+        .profile-drawer a:hover {
+            background: #f8fafc;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .side-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card,
+        .students-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 8px 20px rgba(15, 32, 39, 0.06);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 3px;
+            line-height: 1.5;
+        }
+
+        .calendar-wrap,
+        .places-wrap {
+            padding: 18px;
+        }
+
+        .calendar-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .selected-info {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .selected-info strong {
+            color: var(--mid);
+        }
+
+        .assign-open-btn,
+        .small-submit-btn,
+        .submit-btn {
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-size: 13.5px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(32,58,67,0.18);
+            transition: opacity 0.18s, transform 0.14s;
+        }
+
+        .assign-open-btn:hover,
+        .small-submit-btn:hover,
+        .submit-btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .assign-open-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+
+        .month-card {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            min-height: 348px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .month-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--mid);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .weekday-row {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 0;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+            flex: 1;
+            align-content: start;
+        }
+
+        .day-cell,
+        .day-empty {
+            width: 100%;
+            height: 42px;
+            border-radius: 10px;
+        }
+
+        .day-empty {
+            background: transparent;
+        }
+
+        .day-cell {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            font-size: 12.5px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .day-cell:hover {
+            background: #eef6fb;
+            border-color: #d7e7f2;
+        }
+
+        .day-cell.selected {
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .day-cell.today {
+            outline: 2px solid #7dd3fc;
+            outline-offset: 1px;
+        }
+
+        .quick-stats {
+            padding: 18px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .stat-box {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .stat-box.clickable {
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        .stat-box.clickable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px rgba(15,32,39,0.08);
+            background: #f3f8fb;
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--mid);
+            margin-bottom: 7px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+            font-weight: 600;
+        }
+
+        .places-form {
+            display: grid;
+            grid-template-columns: 0.85fr 1fr 1.3fr auto;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: end;
+        }
+
+        .input-group,
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label,
+        .form-group label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea,
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: var(--text);
+            background: #f8fbfd;
+            outline: none;
+            transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus,
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(44,83,100,0.10);
+            background: #fff;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .places-list,
+        .cluster-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .place-card,
+        .cluster-item {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .place-type {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .place-type.hospital {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .place-type.clinic {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .place-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .place-address,
+        .cluster-item-text {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .cluster-item-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .students-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 22px 16px;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toolbar-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .toolbar-title span {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            outline: none;
+            min-width: 120px;
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .search-toggle {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.18s;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .search-toggle:hover {
+            background: #eef4f8;
+        }
+
+        .search-input-wrap {
+            display: flex;
+            align-items: center;
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            width: 0;
+            max-width: 0;
+            opacity: 0;
+            transition: width 0.32s ease, max-width 0.32s ease, opacity 0.22s ease;
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 40px;
+        }
+
+        .search-wrapper.open .search-toggle {
+            display: none;
+        }
+
+        .search-wrapper.open .search-input-wrap {
+            position: relative;
+            width: 260px;
+            max-width: 260px;
+            opacity: 1;
+        }
+
+        .search-input-wrap svg {
+            margin-left: 12px;
+            flex-shrink: 0;
+            color: var(--muted);
+        }
+
+        .search-input {
+            border: none;
+            background: transparent;
+            outline: none;
+            padding: 0 12px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: var(--text);
+            width: 100%;
+        }
+
+        .search-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0 10px 0 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+            font-size: 13.5px;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            padding: 12px 18px;
+            text-align: left;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            color: var(--text);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .student-name {
+            font-weight: 700;
+        }
+
+        .student-id {
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+
+        .empty-state,
+        .no-results,
+        .empty-list {
+            padding: 24px 16px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,32,39,0.55);
+            backdrop-filter: blur(3px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        .overlay-card {
+            background: var(--card);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 760px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.24);
+            overflow: hidden;
+            transform: translateY(18px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.24s ease, opacity 0.24s ease;
+        }
+
+        .overlay.active .overlay-card {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .overlay.closing .overlay-card {
+            transform: translateY(14px) scale(0.98);
+            opacity: 0;
+        }
+
+        .overlay-header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            padding: 22px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+        }
+
+        .overlay-header h2 {
+            font-size: 19px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .overlay-header p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.68);
+            line-height: 1.5;
+        }
+
+        .back-btn,
+        .cancel-btn {
+            background: rgba(255,255,255,0.14);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .cancel-btn {
+            background: #f8fbfd;
+            border: 1.5px solid var(--border);
+            color: var(--muted);
+        }
+
+        .overlay-body {
+            padding: 24px 26px;
+        }
+
+        .selected-dates-box {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 18px;
+        }
+
+        .selected-dates-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+
+        .selected-dates-list {
+            font-size: 13.5px;
+            color: var(--text);
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        .overlay-footer {
+            padding: 18px 26px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 1120px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .months-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .places-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .places-form .full-width-mobile {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .form-grid,
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: span 1;
+            }
+
+            .students-toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .toolbar-right {
+                width: 100%;
+            }
+
+            .places-form {
+                grid-template-columns: 1fr;
+            }
+
+            .places-form .full-width-mobile {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 16px;
+            }
+
+            .top-bar {
+                align-items: stretch;
+            }
+
+            .overlay-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-wrapper">
+
+    <div class="top-bar">
+        <div class="brand-block">
+            <div class="brand-title">SYSTEC</div>
+            <div class="brand-subtitle">Clinical Duty Management System - Admin Dashboard</div>
+        </div>
+
+        <div class="profile-area" id="profileArea">
+            <button class="profile-toggle" type="button" id="profileToggle">
+                <div class="profile-avatar">👤</div>
+                <span th:text="${loggedInAdmin.firstName + ' ' + loggedInAdmin.lastName}">Admin Name</span>
+            </button>
+
+            <div class="profile-drawer">
+                <div class="profile-drawer-head">
+                    <div class="profile-avatar" style="width:46px;height:46px;">👤</div>
+                    <div>
+                        <div class="profile-name" th:text="${loggedInAdmin.firstName + ' ' + loggedInAdmin.lastName}">Admin Name</div>
+                        <div class="profile-role">Administrator</div>
+                    </div>
+                </div>
+                <a th:href="@{/admin/profile}">Profile</a>
+                <a th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <div class="card-title">Duty Assignment Calendar</div>
+                    <div class="card-subtitle">
+                        View today and the next 3 months. Select one or multiple dates, then assign duty details for those selected days.
+                    </div>
+                </div>
+            </div>
+
+            <div class="calendar-wrap">
+                <div class="calendar-summary">
+                    <div class="selected-info">
+                        Selected dates: <strong id="selectedCount">0</strong>
+                    </div>
+                    <button class="assign-open-btn" id="openAssignModal" type="button" disabled>
+                        Assign Duty to Selected Dates
+                    </button>
+                </div>
+
+                <div class="months-grid" id="monthsGrid"></div>
+            </div>
+        </div>
+
+        <div class="side-stack">
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Admin Overview</div>
+                        <div class="card-subtitle">Quick dashboard summary for scheduling and student monitoring.</div>
+                    </div>
+                </div>
+
+                <div class="quick-stats">
+                    <div class="stat-box">
+                        <div class="stat-value" th:text="${totalStudents != null ? totalStudents : 0}">0</div>
+                        <div class="stat-label">Total students available in the system.</div>
+                    </div>
+
+                    <div class="stat-box clickable" id="openCIPage">
+                        <div class="stat-value" th:text="${totalClinicalInstructors != null ? totalClinicalInstructors : 0}">0</div>
+                        <div class="stat-label">Registered clinical instructors. Click to manage clinical instructors.</div>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="stat-value" th:text="${assignedDutyCount != null ? assignedDutyCount : 0}">0</div>
+                        <div class="stat-label">Current assigned duty schedules recorded.</div>
+                    </div>
+
+                    <div class="stat-box clickable" id="openClusterOverlay">
+                        <div class="stat-value" id="clusterTotalCount" th:text="${activeClusterCount != null ? activeClusterCount : 0}">0</div>
+                        <div class="stat-label">Number of clusters. Click to create cluster setup.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Add Duty Places</div>
+                        <div class="card-subtitle">Add hospitals and clinics here so assignment uses a dropdown instead of manual typing.</div>
+                    </div>
+                </div>
+
+                <div class="places-wrap">
+                    <div class="error-message" th:if="${error}" th:text="${error}">Error message</div>
+                    <div class="success-message" th:if="${success}" th:text="${success}">Success message</div>
+
+                    <form th:action="@{/adminMainPage}" method="post" class="places-form">
+                        <div class="input-group">
+                            <label for="placeType">Type</label>
+                            <select id="placeType" name="dutyPlaceType" required>
+                                <option value="Hospital">Hospital</option>
+                                <option value="Clinic">Clinic</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="placeName">Name</label>
+                            <input type="text" id="placeName" name="dutyPlaceName" placeholder="Enter hospital or clinic name" required>
+                        </div>
+
+                        <div class="input-group full-width-mobile">
+                            <label for="placeAddress">Address</label>
+                            <input type="text" id="placeAddress" name="dutyPlaceAddress" placeholder="Enter full address" required>
+                        </div>
+
+                        <button type="submit" class="small-submit-btn" id="addPlaceBtn">Add Place</button>
+                    </form>
+
+                    <div class="places-list" id="placesList">
+                        <div class="empty-list" id="emptyPlacesText">No duty places added yet.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="students-card">
+        <div class="students-toolbar">
+            <div class="toolbar-title">
+                Manage Students
+                <span th:if="${students != null}" th:text="'(' + ${#lists.size(students)} + ' records)'"></span>
+            </div>
+
+            <div class="toolbar-right">
+                <select class="filter-select" id="yearFilter">
+                    <option value="">All Year Levels</option>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                </select>
+
+                <div class="search-wrapper" id="searchWrapper">
+                    <button class="search-toggle" id="searchToggle" title="Search student ID number" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+
+                    <div class="search-input-wrap">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" class="search-input" id="studentSearchInput" placeholder="Search ID number..." autocomplete="off">
+                        <button class="search-close" id="searchClose" type="button">✕</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="studentsTable">
+                <thead>
+                <tr>
+                    <th>ID Number</th>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Year Level</th>
+                    <th>Section</th>
+                    <th>Cluster</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                <th:block th:if="${students != null and !#lists.isEmpty(students)}">
+                    <tr th:each="student : ${students}"
+                        th:attr="data-year=${student.yearLevel}, data-id=${student.idNumber}">
+                        <td><span class="student-id" th:text="${student.idNumber}">2025001</span></td>
+                        <td><span class="student-name" th:text="${student.firstName + ' ' + student.lastName}">Student Name</span></td>
+                        <td th:text="${student.emailAddress}">student@example.com</td>
+                        <td th:text="${student.yearLevel}">3</td>
+                        <td th:text="${student.sectionName}">Section A</td>
+                        <td th:text="${student.clusterNumber != null ? 'Cluster ' + student.clusterNumber : 'Unassigned'}">Cluster 1</td>
+                        <td th:text="${student.enrollmentStatus != null and student.enrollmentStatus ? 'Active' : 'Inactive'}">Active</td>
+                    </tr>
+                </th:block>
+
+                <tr th:if="${students == null or #lists.isEmpty(students)}">
+                    <td colspan="7">
+                        <div class="empty-state">No student records found yet.</div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="no-results" id="noResults" style="display:none;">
+                No students match the selected year level or ID number.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="existingDutyPlacesData" style="display:none;">
+    <th:block th:if="${dutyPlaces != null and !#lists.isEmpty(dutyPlaces)}">
+        <div th:each="place : ${dutyPlaces}"
+             class="existing-place"
+             th:attr="data-type=${place.dutyPlaceType},
+                      data-name=${place.dutyPlaceName},
+                      data-address=${place.dutyPlaceAddress}">
+        </div>
+    </th:block>
+</div>
+
+<div class="overlay" id="assignDutyOverlay">
+    <div class="overlay-card">
+        <div class="overlay-header">
+            <div>
+                <h2>Assign Duty</h2>
+                <p>Select duty details for the dates you picked, then confirm the assignment.</p>
+            </div>
+            <button class="back-btn" type="button" onclick="closeAssignOverlay()">← Back</button>
+        </div>
+
+        <form th:action="@{/admin/assign-duty}" method="post" id="assignDutyForm">
+            <div class="overlay-body">
+                <div class="selected-dates-box">
+                    <div class="selected-dates-title">Selected Dates</div>
+                    <div class="selected-dates-list" id="selectedDatesList">No dates selected yet.</div>
+                </div>
+
+                <input type="hidden" name="selectedDates" id="selectedDatesInput">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="dutyShift">Duty / Shift</label>
+                        <select id="dutyShift" name="dutyShift" required>
+                            <option value="">Select duty / shift</option>
+                            <option value="Midnight">Midnight</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Afternoon">Afternoon</option>
+                            <option value="Evening">Evening</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dutyPlaceSelect">Duty Place</label>
+                        <select id="dutyPlaceSelect" name="dutyPlace" required>
+                            <option value="">Select hospital or clinic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reportingTime">Reporting Time</label>
+                        <input type="time" id="reportingTime" name="reportingTime" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endTime">End Time</label>
+                        <input type="time" id="endTime" name="endTime" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ciLicenseNumber">Available CI In-Charge</label>
+                        <select id="ciLicenseNumber" name="ciLicenseNumber" required>
+                            <option value="">Select dates first, then choose CI</option>
+                            <option th:each="ci : ${clinicalInstructors}"
+                                    th:value="${ci.licenseNumber}"
+                                    th:text="${ci.firstName + ' ' + ci.lastName}">Clinical Instructor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clusterId">Section / Cluster</label>
+                        <select id="clusterId" name="clusterId" required>
+                            <option value="">Select section and cluster</option>
+                            <option th:each="cluster : ${clusters}"
+                                    th:value="${cluster.clusterIdNumber}"
+                                    th:text="${cluster.displayName}">3 Year - Section A - Cluster 1</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="dutyAddress">Address</label>
+                        <textarea id="dutyAddress" name="dutyAddress" rows="3" readonly placeholder="Address will automatically appear based on the selected duty place."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overlay-footer">
+                <button type="button" class="cancel-btn" onclick="closeAssignOverlay()">Back</button>
+                <button type="submit" class="submit-btn">Assign Duty</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="overlay" id="clusterOverlay">
+    <div class="overlay-card">
+        <div class="overlay-header">
+            <div>
+                <h2>Create Cluster Setup</h2>
+                <p>Input the year level, section, and number of clusters needed for that section.</p>
+            </div>
+            <button class="back-btn" type="button" onclick="closeClusterOverlay()">← Back</button>
+        </div>
+
+        <form th:action="@{/admin/clusters/create}" method="post">
+        <div class="overlay-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="clusterYearLevel">Year Level</label>
+                    <select id="clusterYearLevel" name="yearLevel" required>
+                        <option value="">Select year level</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="clusterSection">Section</label>
+                    <input type="text" id="clusterSection" name="sectionName" placeholder="Enter section" required>
+                </div>
+
+                <div class="form-group full">
+                    <label for="clusterCountInput">Clusters per section</label>
+                    <input type="number" id="clusterCountInput" value="4" readonly>
+                </div>
+            </div>
+
+            <div class="cluster-list" id="clusterList">
+                <div class="empty-list" id="emptyClusterText" th:if="${clusters == null or #lists.isEmpty(clusters)}">No cluster setup created yet.</div>
+                <div class="cluster-item" th:each="cluster : ${clusters}">
+                    <div class="cluster-item-title" th:text="${cluster.displayName}">3rd Year - Section A - Cluster 1</div>
+                    <div class="cluster-item-text">Available for hospital duty assignment.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overlay-footer">
+            <button type="button" class="cancel-btn" onclick="closeClusterOverlay()">Back</button>
+            <button type="submit" class="submit-btn" id="saveClusterBtn">Create 4 Clusters</button>
+        </div>
+        </form>
+    </div>
+</div>
+
+<div class="page-exit-overlay" id="pageExitOverlay"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const profileArea = document.getElementById('profileArea');
+    const profileToggle = document.getElementById('profileToggle');
+
+    if (profileArea && profileToggle) {
+        profileToggle.addEventListener('click', function (event) {
+            event.stopPropagation();
+            profileArea.classList.toggle('open');
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!profileArea.contains(event.target)) {
+                profileArea.classList.remove('open');
+            }
+        });
+    }
+
+    const monthsGrid = document.getElementById('monthsGrid');
+    const selectedCount = document.getElementById('selectedCount');
+    const openAssignModalBtn = document.getElementById('openAssignModal');
+    const selectedDatesList = document.getElementById('selectedDatesList');
+    const selectedDatesInput = document.getElementById('selectedDatesInput');
+    const assignDutyOverlay = document.getElementById('assignDutyOverlay');
+
+    const selectedDates = new Set();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    function formatISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function formatReadable(dateStr) {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-US', {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+
+    function updateSelectedSummary() {
+        const sortedDates = Array.from(selectedDates).sort();
+
+        if (selectedCount) selectedCount.textContent = sortedDates.length;
+        if (openAssignModalBtn) openAssignModalBtn.disabled = sortedDates.length === 0;
+        if (selectedDatesInput) selectedDatesInput.value = sortedDates.join(',');
+
+        if (selectedDatesList) {
+            if (sortedDates.length === 0) {
+                selectedDatesList.textContent = 'No dates selected yet.';
+            } else {
+                selectedDatesList.innerHTML = sortedDates.map(d => `• ${formatReadable(d)}`).join('<br>');
+            }
+        }
+    }
+
+    function toggleDateSelection(dateStr, button) {
+        if (selectedDates.has(dateStr)) {
+            selectedDates.delete(dateStr);
+            button.classList.remove('selected');
+        } else {
+            selectedDates.add(dateStr);
+            button.classList.add('selected');
+        }
+        updateSelectedSummary();
+    }
+
+    function renderMonth(monthOffset) {
+        if (!monthsGrid) return;
+
+        const baseDate = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+        const monthCard = document.createElement('div');
+        monthCard.className = 'month-card';
+
+        const title = document.createElement('div');
+        title.className = 'month-title';
+        title.textContent = baseDate.toLocaleDateString('en-US', {
+            month: 'long',
+            year: 'numeric'
+        });
+        monthCard.appendChild(title);
+
+        const weekdayRow = document.createElement('div');
+        weekdayRow.className = 'weekday-row';
+
+        ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(day => {
+            const el = document.createElement('div');
+            el.className = 'weekday';
+            el.textContent = day;
+            weekdayRow.appendChild(el);
+        });
+
+        monthCard.appendChild(weekdayRow);
+
+        const daysGrid = document.createElement('div');
+        daysGrid.className = 'days-grid';
+
+        const firstDayIndex = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1).getDay();
+        const daysInMonth = new Date(baseDate.getFullYear(), baseDate.getMonth() + 1, 0).getDate();
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            const empty = document.createElement('div');
+            empty.className = 'day-empty';
+            daysGrid.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const currentDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), day);
+            currentDate.setHours(0, 0, 0, 0);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'day-cell';
+            btn.textContent = day;
+
+            const iso = formatISO(currentDate);
+
+            if (currentDate.getTime() === today.getTime()) {
+                btn.classList.add('today');
+            }
+
+            btn.addEventListener('click', function () {
+                toggleDateSelection(iso, btn);
+            });
+
+            daysGrid.appendChild(btn);
+        }
+
+        monthCard.appendChild(daysGrid);
+        monthsGrid.appendChild(monthCard);
+    }
+
+    if (monthsGrid) {
+        monthsGrid.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+            renderMonth(i);
+        }
+        updateSelectedSummary();
+    }
+
+    window.closeAssignOverlay = function () {
+        if (!assignDutyOverlay) return;
+        assignDutyOverlay.classList.add('closing');
+        setTimeout(() => {
+            assignDutyOverlay.classList.remove('active');
+            assignDutyOverlay.classList.remove('closing');
+        }, 220);
+    };
+
+    if (openAssignModalBtn && assignDutyOverlay) {
+        openAssignModalBtn.addEventListener('click', function () {
+            if (selectedDates.size === 0) return;
+            assignDutyOverlay.classList.remove('closing');
+            assignDutyOverlay.classList.add('active');
+        });
+
+        assignDutyOverlay.addEventListener('click', function (event) {
+            if (event.target === assignDutyOverlay) {
+                window.closeAssignOverlay();
+            }
+        });
+    }
+
+    const ciLicenseNumber = document.getElementById('ciLicenseNumber');
+
+    function refreshAvailableCIs() {
+        if (!ciLicenseNumber) return;
+        const datesCsv = selectedDatesInput ? selectedDatesInput.value : '';
+        ciLicenseNumber.innerHTML = '<option value="">Loading available CIs...</option>';
+
+        fetch('/admin/available-cis?selectedDates=' + encodeURIComponent(datesCsv))
+            .then(response => response.json())
+            .then(cis => {
+                ciLicenseNumber.innerHTML = '<option value="">Select available CI</option>';
+                if (!cis || cis.length === 0) {
+                    ciLicenseNumber.innerHTML = '<option value="">No CI available on selected date(s)</option>';
+                    return;
+                }
+
+                cis.forEach(ci => {
+                    const option = document.createElement('option');
+                    option.value = ci.licenseNumber;
+                    option.textContent = `${ci.firstName || ''} ${ci.lastName || ''}`.trim() || `CI ${ci.licenseNumber}`;
+                    ciLicenseNumber.appendChild(option);
+                });
+            })
+            .catch(() => {
+                ciLicenseNumber.innerHTML = '<option value="">Unable to load CI list</option>';
+            });
+    }
+
+    const originalUpdateSelectedSummary = updateSelectedSummary;
+    updateSelectedSummary = function () {
+        originalUpdateSelectedSummary();
+        refreshAvailableCIs();
+    };
+
+    const yearFilter = document.getElementById('yearFilter');
+    const studentSearchInput = document.getElementById('studentSearchInput');
+    const searchWrapper = document.getElementById('searchWrapper');
+    const searchToggle = document.getElementById('searchToggle');
+    const searchClose = document.getElementById('searchClose');
+    const studentRows = document.querySelectorAll('#studentsTableBody tr[data-id]');
+    const noResults = document.getElementById('noResults');
+
+    function filterStudents() {
+        const yearValue = (yearFilter?.value || '').trim().toLowerCase();
+        const searchValue = (studentSearchInput?.value || '').trim().toLowerCase();
+
+        let visibleCount = 0;
+
+        studentRows.forEach(row => {
+            const rowYear = (row.dataset.year || '').toLowerCase();
+            const rowId = (row.dataset.id || '').toLowerCase();
+
+            const matchYear = !yearValue || rowYear === yearValue;
+            const matchSearch = !searchValue || rowId.includes(searchValue);
+
+            const show = matchYear && matchSearch;
+            row.style.display = show ? '' : 'none';
+
+            if (show) visibleCount++;
+        });
+
+        if (noResults) {
+            noResults.style.display = (studentRows.length > 0 && visibleCount === 0) ? 'block' : 'none';
+        }
+    }
+
+    if (searchToggle && searchWrapper && studentSearchInput) {
+        searchToggle.addEventListener('click', function () {
+            searchWrapper.classList.add('open');
+            studentSearchInput.focus();
+        });
+    }
+
+    if (searchClose && searchWrapper && studentSearchInput) {
+        searchClose.addEventListener('click', function () {
+            searchWrapper.classList.remove('open');
+            studentSearchInput.value = '';
+            filterStudents();
+        });
+    }
+
+    yearFilter?.addEventListener('change', filterStudents);
+    studentSearchInput?.addEventListener('input', filterStudents);
+
+    const placesList = document.getElementById('placesList');
+    const dutyPlaceSelect = document.getElementById('dutyPlaceSelect');
+    const dutyAddress = document.getElementById('dutyAddress');
+    const dutyPlaces = [];
+
+    function renderDutyPlaces() {
+        if (!placesList || !dutyPlaceSelect) return;
+
+        while (placesList.firstChild) {
+            placesList.removeChild(placesList.firstChild);
+        }
+
+        dutyPlaceSelect.innerHTML = '<option value="">Select hospital or clinic</option>';
+
+        if (dutyPlaces.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-list';
+            empty.id = 'emptyPlacesText';
+            empty.textContent = 'No duty places added yet.';
+            placesList.appendChild(empty);
+            if (dutyAddress) dutyAddress.value = '';
+            return;
+        }
+
+        dutyPlaces.forEach((place) => {
+            const option = document.createElement('option');
+            option.value = place.name;
+            option.textContent = `${place.name} (${place.type})`;
+            option.dataset.address = place.address;
+            dutyPlaceSelect.appendChild(option);
+
+            const card = document.createElement('div');
+            card.className = 'place-card';
+            card.innerHTML = `
+                <div class="place-type ${place.type.toLowerCase()}">${place.type}</div>
+                <div class="place-name">${place.name}</div>
+                <div class="place-address">${place.address}</div>
+            `;
+            placesList.appendChild(card);
+        });
+    }
+
+    document.querySelectorAll('#existingDutyPlacesData .existing-place').forEach(node => {
+        const type = node.dataset.type || 'Hospital';
+        const name = node.dataset.name || '';
+        const address = node.dataset.address || '';
+        if (name && address) {
+            dutyPlaces.push({ type, name, address });
+        }
+    });
+
+    renderDutyPlaces();
+
+    if (dutyPlaceSelect && dutyAddress) {
+        dutyPlaceSelect.addEventListener('change', function () {
+            const selected = this.options[this.selectedIndex];
+            dutyAddress.value = selected && selected.dataset.address ? selected.dataset.address : '';
+        });
+    }
+
+    const clusterOverlay = document.getElementById('clusterOverlay');
+    const openClusterOverlay = document.getElementById('openClusterOverlay');
+    const clusterYearLevel = document.getElementById('clusterYearLevel');
+    const clusterSection = document.getElementById('clusterSection');
+    const clusterCountInput = document.getElementById('clusterCountInput');
+    const saveClusterBtn = document.getElementById('saveClusterBtn');
+    const clusterList = document.getElementById('clusterList');
+    const clusterTotalCount = document.getElementById('clusterTotalCount');
+
+    let totalClusterCount = parseInt(clusterTotalCount?.textContent || '0', 10);
+    if (isNaN(totalClusterCount)) totalClusterCount = 0;
+
+    window.closeClusterOverlay = function () {
+        if (!clusterOverlay) return;
+        clusterOverlay.classList.add('closing');
+        setTimeout(() => {
+            clusterOverlay.classList.remove('active');
+            clusterOverlay.classList.remove('closing');
+        }, 220);
+    };
+
+    if (openClusterOverlay && clusterOverlay) {
+        openClusterOverlay.addEventListener('click', function () {
+            clusterOverlay.classList.remove('closing');
+            clusterOverlay.classList.add('active');
+        });
+
+        clusterOverlay.addEventListener('click', function (event) {
+            if (event.target === clusterOverlay) {
+                window.closeClusterOverlay();
+            }
+        });
+    }
+
+    // Cluster setup is saved by the backend form so section/cluster records persist in MySQL.
+
+    const openCIPage = document.getElementById('openCIPage');
+    const pageExitOverlay = document.getElementById('pageExitOverlay');
+    const pageWrapper = document.querySelector('.page-wrapper');
+
+    if (openCIPage && pageExitOverlay && pageWrapper) {
+        openCIPage.addEventListener('click', function () {
+            pageWrapper.classList.add('page-fade-out');
+            pageExitOverlay.classList.add('animate');
+
+            setTimeout(() => {
+                window.location.href = '/adminManageClinicalInstructor';
+            }, 600);
+        });
+    }
+});
+</script>
+</body>
+</html>

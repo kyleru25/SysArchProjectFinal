@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Clinical Instructors</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy: #0f2027;
+            --mid: #203a43;
+            --teal: #2c5364;
+            --accent: #38bdf8;
+            --green: #22c55e;
+            --yellow: #f59e0b;
+            --red: #ef4444;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+            --radius: 14px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            padding: 32px 24px;
+            color: var(--text);
+        }
+
+        .page-wrapper { max-width: 1300px; margin: 0 auto; }
+
+        /* ── TOP BAR ── */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            background: var(--card);
+            color: var(--mid);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            transition: background 0.18s, box-shadow 0.18s;
+        }
+        .back-btn:hover { background: #f1f5f9; box-shadow: 0 4px 14px rgba(0,0,0,0.10); }
+
+        .settings-dropdown { position: relative; display: inline-block; }
+
+        .settings-btn {
+            background: var(--card);
+            color: var(--mid);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            transition: background 0.18s;
+        }
+        .settings-btn:hover { background: #f1f5f9; }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 170px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.12);
+            overflow: hidden;
+            z-index: 100;
+        }
+        .dropdown-content a {
+            display: block;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 13.5px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.14s;
+        }
+        .dropdown-content a:last-child { border-bottom: none; }
+        .dropdown-content a:hover { background: #f8fafc; }
+        .settings-dropdown:hover .dropdown-content { display: block; }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            border-radius: var(--radius);
+            padding: 30px 36px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 28px rgba(15,32,39,0.25);
+        }
+
+        .page-header-left .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.3px;
+        }
+        .page-header-left .page-subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.65);
+            margin-top: 4px;
+        }
+        .welcome-text {
+            font-size: 14px;
+            color: rgba(255,255,255,0.80);
+            font-weight: 500;
+        }
+        .welcome-text strong { color: #fff; }
+
+        /* ── STATS ROW ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .stat-icon.blue { background: #e0f2fe; }
+        .stat-icon.green { background: #dcfce7; }
+        .stat-icon.yellow { background: #fef3c7; }
+        .stat-icon.red { background: #fee2e2; }
+
+        .stat-info .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1;
+        }
+        .stat-info .stat-label {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* ── MAIN CARD ── */
+        .main-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        /* ── TABLE TOOLBAR ── */
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px 16px;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toolbar-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .toolbar-title span {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-left: 6px;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Expandable Search */
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .search-toggle {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.18s, width 0.32s ease, border-radius 0.22s;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .search-toggle svg { flex-shrink: 0; transition: opacity 0.2s; }
+
+        .search-input-wrap {
+            display: flex;
+            align-items: center;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            width: 0;
+            max-width: 0;
+            opacity: 0;
+            transition: width 0.32s ease, max-width 0.32s ease, opacity 0.22s ease;
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 40px;
+        }
+
+        .search-wrapper.open .search-toggle { display: none; }
+        .search-wrapper.open .search-input-wrap {
+            position: relative;
+            width: 260px;
+            max-width: 260px;
+            opacity: 1;
+        }
+
+        .search-input-wrap svg {
+            margin-left: 12px;
+            flex-shrink: 0;
+            color: var(--muted);
+        }
+
+        .search-input {
+            border: none;
+            background: transparent;
+            outline: none;
+            padding: 0 12px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: var(--text);
+            width: 100%;
+        }
+        .search-input::placeholder { color: var(--muted); }
+
+        .search-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0 10px 0 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+        }
+        .search-close:hover { color: var(--text); }
+
+        /* Send Inv Link Button */
+        .send-inv-btn {
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 18px;
+            height: 40px;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 3px 10px rgba(32,58,67,0.25);
+            transition: opacity 0.18s, transform 0.14s;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .send-inv-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+        .send-inv-btn:active { transform: translateY(0); }
+
+        /* ── TABLE ── */
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 860px;
+            font-size: 13.5px;
+        }
+
+        thead { background: #f8fafc; }
+
+        th {
+            padding: 12px 18px;
+            text-align: left;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            color: var(--text);
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr { transition: background 0.13s; }
+        tbody tr:hover { background: #f8fafc; }
+
+        .ci-name { font-weight: 600; }
+        .ci-email { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 12.5px; }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+        .badge-active { background: #dcfce7; color: #15803d; }
+        .badge-active::before { background: #22c55e; }
+
+        .badge-pending { background: #fef3c7; color: #b45309; }
+        .badge-pending::before { background: #f59e0b; }
+
+        .badge-expired { background: #fee2e2; color: #b91c1c; }
+        .badge-expired::before { background: #ef4444; }
+
+        /* Actions */
+        .table-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+        .small-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 6px 13px;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--mid);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: background 0.14s, border-color 0.14s;
+        }
+        .small-btn:hover { background: #e8edf2; border-color: #c5cdd6; }
+
+        /* Empty state */
+        .empty-state {
+            padding: 52px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+        .empty-state svg { margin-bottom: 14px; opacity: 0.35; }
+        .empty-state p { font-size: 14.5px; }
+
+        /* ── MODAL OVERLAY ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,32,39,0.55);
+            backdrop-filter: blur(3px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--card);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 540px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+            animation: modalIn 0.22s ease;
+            overflow: hidden;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            padding: 22px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 { font-size: 17px; font-weight: 700; color: #fff; }
+        .modal-header p { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 3px; }
+
+        .modal-close {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #fff;
+            font-size: 18px;
+            transition: background 0.16s;
+            flex-shrink: 0;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.22); }
+
+        .modal-body { padding: 26px 28px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full-width { grid-column: span 2; }
+
+        label { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+            color: var(--text);
+            background: var(--bg);
+            transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(44,83,100,0.10);
+            background: #fff;
+        }
+
+        .modal-footer {
+            padding: 18px 28px 24px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-cancel {
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-cancel:hover { background: #e8edf2; }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 22px;
+            font-size: 13.5px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(32,58,67,0.22);
+            transition: opacity 0.16s;
+        }
+        .btn-submit:hover { opacity: 0.91; }
+
+        .link-result {
+            margin-top: 16px;
+            background: #f0f9ff;
+            border: 1.5px dashed #7dd3fc;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: none;
+        }
+        .link-result.visible { display: block; }
+        .link-result strong { font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+        .link-result .link-text {
+            font-size: 13px;
+            font-family: 'DM Mono', monospace;
+            color: #0369a1;
+            margin-top: 6px;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+        .copy-link-btn {
+            margin-top: 10px;
+            background: white;
+            border: 1px solid #bae6fd;
+            color: #0369a1;
+            border-radius: 7px;
+            padding: 6px 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.14s;
+        }
+        .copy-link-btn:hover { background: #e0f2fe; }
+
+        @media (max-width: 860px) {
+            .stats-row { grid-template-columns: 1fr 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: span 1; }
+        }
+        @media (max-width: 580px) {
+            .stats-row { grid-template-columns: 1fr; }
+            .page-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <a th:href="@{/adminMainPage}" href="#" class="back-btn">
+            ← Back to Admin Main Page
+        </a>
+        <div class="settings-dropdown">
+            <button class="settings-btn">Settings ▾</button>
+            <div class="dropdown-content">
+                <a th:href="@{/admin/profile}" href="#">View Profile</a>
+                <a th:href="@{/logout}" href="#">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-header-left">
+            <div class="page-title">Manage Clinical Instructors</div>
+            <div class="page-subtitle">Invite, register, and monitor clinical instructor accounts.</div>
+        </div>
+        <div class="welcome-text">
+            Hello, <strong th:text="${loggedInAdmin.firstName + ' ' + loggedInAdmin.lastName}">Admin Name</strong>!
+        </div>
+    </div>
+
+    <div th:if="${success}" style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;border-radius:14px;padding:13px 16px;margin-bottom:16px;font-weight:700;" th:text="${success}">Success</div>
+    <div th:if="${error}" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:14px;padding:13px 16px;margin-bottom:16px;font-weight:700;" th:text="${error}">Error</div>
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon blue">👥</div>
+            <div class="stat-info">
+                <div class="stat-number" th:text="${totalInstructors != null ? totalInstructors : 0}">0</div>
+                <div class="stat-label">Total Instructors</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div class="stat-info">
+                <div class="stat-number" th:text="${activeInstructors != null ? activeInstructors : 0}">0</div>
+                <div class="stat-label">Active Instructors</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon yellow">⏳</div>
+            <div class="stat-info">
+                <div class="stat-number" th:text="${pendingInvitations != null ? pendingInvitations : 0}">0</div>
+                <div class="stat-label">Pending Invitations</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red">🚫</div>
+            <div class="stat-info">
+                <div class="stat-number" th:text="${expiredInvitations != null ? expiredInvitations : 0}">0</div>
+                <div class="stat-label">Expired Invitations</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="main-card">
+
+        <!-- TOOLBAR -->
+        <div class="table-toolbar">
+            <div class="toolbar-title">
+                Clinical Instructors
+                <span th:if="${clinicalInstructors != null}"
+                      th:text="'(' + ${#lists.size(clinicalInstructors)} + ' records)'"></span>
+            </div>
+
+            <div class="toolbar-right">
+                <!-- Expandable Search -->
+                <div class="search-wrapper" id="searchWrapper">
+                    <button class="search-toggle" id="searchToggle" title="Search instructors" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </button>
+                    <div class="search-input-wrap" id="searchInputWrap">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" class="search-input" id="ciSearchInput"
+                               placeholder="Search active instructors…" autocomplete="off">
+                        <button class="search-close" id="searchClose" type="button">✕</button>
+                    </div>
+                </div>
+
+                <!-- Send Invitation Link -->
+                <button class="send-inv-btn" type="button" id="openInvModal">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                    Send Inv Link
+                </button>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-wrapper">
+            <table id="ciTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Working Place</th>
+                        <th>Status</th>
+                        <th>Invitation</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ciTableBody">
+
+                    <!-- Thymeleaf: populated list -->
+                    <th:block th:if="${clinicalInstructors != null and !#lists.isEmpty(clinicalInstructors)}">
+                        <tr th:each="ci, iterStat : ${clinicalInstructors}"
+                            th:data-name="${ci.firstName + ' ' + ci.lastName}"
+                            th:data-status="${ci.status}">
+                            <td th:text="${iterStat.count}">1</td>
+                            <td>
+                                <div class="ci-name" th:text="${ci.firstName + ' ' + ci.lastName}">—</div>
+                            </td>
+                            <td><span class="ci-email" th:text="${ci.email}">—</span></td>
+                            <td th:text="${ci.department}">—</td>
+                            <td th:text="${ci.workingPlace}">—</td>
+                            <td>
+                                <span th:if="${ci.status == 'ACTIVE'}" class="badge badge-active">Active</span>
+                                <span th:if="${ci.status == 'PENDING'}" class="badge badge-pending">Pending</span>
+                                <span th:if="${ci.status == 'EXPIRED'}" class="badge badge-expired">Expired</span>
+                            </td>
+                            <td th:text="${ci.invitationExpiry}">—</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a th:href="@{/clinicalInstructorRegister(token=${ci.token})}" class="small-btn">Open Link</a>
+                                    <button type="button" class="small-btn copy-row-link" th:data-link="${ci.invitationLink}">Copy</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </th:block>
+
+                    <!-- Thymeleaf: empty list -->
+                    <tr th:if="${clinicalInstructors == null or #lists.isEmpty(clinicalInstructors)}">
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                                </svg>
+                                <p>No clinical instructors found. Send an invitation link to get started.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- No search results row (hidden by default) -->
+        <div id="noSearchResults" style="display:none; padding:32px; text-align:center; color:#64748b; font-size:14px;">
+            No active instructors match your search.
+        </div>
+
+    </div><!-- /main-card -->
+
+</div><!-- /page-wrapper -->
+
+
+<!-- ══════════════════════════════════════════
+     SEND INVITATION LINK MODAL
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="invModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2>Send Invitation Link</h2>
+                <p>Fill in the details to generate a registration link for the instructor.</p>
+            </div>
+            <button class="modal-close" id="closeModal" type="button">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <form th:action="@{/admin/ci-invitations/send}" method="post" id="invForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="firstName" placeholder="Enter first name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" placeholder="Enter last name" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="instructor@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department / Specialization</label>
+                        <input type="text" id="department" name="department" placeholder="e.g. Hematology">
+                    </div>
+                    <div class="form-group">
+                        <label for="workingPlace">Assigned Working Place</label>
+                        <select id="workingPlace" name="workingPlace">
+                            <option value="">Select working place</option>
+                            <option value="Hospital">Hospital</option>
+                            <option value="Clinic">Clinic</option>
+                            <option value="Laboratory">Laboratory</option>
+                            <option value="Diagnostic Center">Diagnostic Center</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Invitation Expiration</label>
+                        <input type="text" value="30 minutes" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Use Limit</label>
+                        <input type="text" value="One-time use only" readonly>
+                    </div>
+                </div>
+
+                <!-- Generated link (shown after Thymeleaf processes) -->
+                <div class="link-result" th:classappend="${generatedInvitationLink != null ? 'visible' : ''}">
+                    <strong>Generated Invitation Link (1 use / 30 minutes)</strong>
+                    <div class="link-text" th:text="${generatedInvitationLink}"></div>
+                    <button type="button" class="copy-link-btn" id="copyLinkBtn">Copy Link</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" id="cancelModal">Cancel</button>
+            <button type="submit" form="invForm" class="btn-submit">Generate Invitation Link</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    /* ── Search expand/collapse ── */
+    const searchWrapper  = document.getElementById('searchWrapper');
+    const searchToggle   = document.getElementById('searchToggle');
+    const searchClose    = document.getElementById('searchClose');
+    const ciSearchInput  = document.getElementById('ciSearchInput');
+
+    searchToggle.addEventListener('click', () => {
+        searchWrapper.classList.add('open');
+        ciSearchInput.focus();
+    });
+
+    searchClose.addEventListener('click', () => {
+        searchWrapper.classList.remove('open');
+        ciSearchInput.value = '';
+        filterTable('');
+    });
+
+    ciSearchInput.addEventListener('input', () => {
+        filterTable(ciSearchInput.value.trim().toLowerCase());
+    });
+
+    function filterTable(query) {
+        const rows = document.querySelectorAll('#ciTableBody tr[data-status]');
+        const noResults = document.getElementById('noSearchResults');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const name   = (row.dataset.name   || '').toLowerCase();
+            const status = (row.dataset.status || '').toLowerCase();
+            /* search only filters active CIs when query present; shows all when empty */
+            const matchesQuery  = !query || name.includes(query);
+            const matchesActive = !query || status === 'active';
+            const show = matchesQuery && matchesActive;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        noResults.style.display = (query && visible === 0) ? 'block' : 'none';
+    }
+
+    /* ── Modal open/close ── */
+    const invModal    = document.getElementById('invModal');
+    const openInvBtn  = document.getElementById('openInvModal');
+    const closeModal  = document.getElementById('closeModal');
+    const cancelModal = document.getElementById('cancelModal');
+
+    openInvBtn.addEventListener('click',  () => invModal.classList.add('active'));
+    closeModal.addEventListener('click',  () => invModal.classList.remove('active'));
+    cancelModal.addEventListener('click', () => invModal.classList.remove('active'));
+
+    invModal.addEventListener('click', (e) => {
+        if (e.target === invModal) invModal.classList.remove('active');
+    });
+
+    /* Auto-open modal if Thymeleaf returned a generated link */
+    const linkResult = document.querySelector('.link-result');
+    if (linkResult && linkResult.classList.contains('visible')) {
+        invModal.classList.add('active');
+    }
+
+    /* ── Copy link ── */
+    const copyBtn = document.getElementById('copyLinkBtn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+            const linkText = document.querySelector('.link-text');
+            if (linkText) {
+                navigator.clipboard.writeText(linkText.textContent).then(() => {
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => copyBtn.textContent = 'Copy Link', 2000);
+                });
+            }
+        });
+    }
+
+    document.querySelectorAll('.copy-row-link').forEach(button => {
+        button.addEventListener('click', () => {
+            const link = button.dataset.link || '';
+            navigator.clipboard.writeText(link).then(() => {
+                button.textContent = 'Copied!';
+                setTimeout(() => button.textContent = 'Copy', 2000);
+            });
+        });
+    });
+
+</script>
+
+</body>
+</html>

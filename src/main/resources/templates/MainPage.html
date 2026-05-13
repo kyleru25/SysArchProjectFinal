@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Main Page</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy: #0f2027;
+            --mid: #203a43;
+            --teal: #2c5364;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #d97706;
+            --shadow: 0 20px 45px rgba(15, 32, 39, 0.10);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(56,189,248,0.10), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(44,83,100,0.12), transparent 35%),
+                var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .page-shell {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            border-radius: 20px;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 14px 34px rgba(15, 32, 39, 0.18);
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .system-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .system-name {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        .system-subtitle {
+            font-size: 13px;
+            color: rgba(255,255,255,0.70);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .notification-area,
+        .profile-area {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .notification-toggle,
+        .profile-toggle {
+            border: none;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            border-radius: 999px;
+            padding: 8px 10px 8px 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.18s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .notification-toggle:hover,
+        .profile-toggle:hover {
+            background: rgba(255,255,255,0.18);
+        }
+
+        .notification-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: var(--mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            position: relative;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,0.45);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -4px;
+            right: -3px;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+            border: 2px solid white;
+        }
+
+        .notification-label,
+        .profile-name {
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: var(--mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.45);
+            flex-shrink: 0;
+        }
+
+        .profile-avatar img,
+        .drawer-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .notification-drawer,
+        .profile-drawer {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 320px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transform: translateX(24px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.24s ease, opacity 0.24s ease;
+            z-index: 100;
+        }
+
+        .notification-area.open .notification-drawer,
+        .profile-area.open .profile-drawer {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer-head {
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fbfd;
+        }
+
+        .drawer-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .drawer-user-info {
+            min-width: 0;
+        }
+
+        .drawer-user-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .drawer-user-role {
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .drawer-links {
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        .drawer-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px 14px;
+            border-radius: 12px;
+            transition: background 0.16s ease;
+        }
+
+        .drawer-links a:hover {
+            background: #f3f7fa;
+        }
+
+        .notif-head {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fbfd;
+        }
+
+        .notif-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .notif-subtitle {
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .notif-list {
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .notif-item {
+            padding: 12px 12px;
+            border-radius: 14px;
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+
+        .notif-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .notif-item-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .notif-item-message {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.55;
+            margin-bottom: 6px;
+        }
+
+        .notif-item-time {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--mid);
+        }
+
+        .notif-empty {
+            padding: 24px 16px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr 0.9fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .mini-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(15, 32, 39, 0.06);
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .mini-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px rgba(15, 32, 39, 0.10);
+        }
+
+        .mini-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--muted);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .mini-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--mid);
+            margin-bottom: 6px;
+        }
+
+        .mini-subtext {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .mini-card.absence .mini-value {
+            color: var(--danger);
+        }
+
+        .mini-card.days .mini-value {
+            color: var(--success);
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 0.85fr;
+            gap: 18px;
+        }
+
+        .main-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(15, 32, 39, 0.06);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .map-wrap {
+            padding: 18px 18px 14px;
+        }
+
+        .map-frame {
+            width: 100%;
+            height: 420px;
+            border: none;
+            border-radius: 16px;
+            background: #edf3f7;
+        }
+
+        .map-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            padding: 0 18px 18px;
+        }
+
+        .map-info-box {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .map-info-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 7px;
+        }
+
+        .map-info-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .side-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .bus-card-content {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .bus-time-box {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .bus-time-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+
+        .bus-time-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--mid);
+        }
+
+        .shift-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eef6fb;
+            color: var(--mid);
+            border: 1px solid #d9e9f3;
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            width: fit-content;
+        }
+
+        .summary-card {
+            padding: 18px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 14px;
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+        }
+
+        .summary-row-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .summary-row-label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 32, 39, 0.55);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+            z-index: 300;
+        }
+
+        .overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .overlay-card {
+            width: min(980px, 100%);
+            max-height: 92vh;
+            overflow: auto;
+            background: var(--card);
+            border-radius: 22px;
+            box-shadow: 0 26px 60px rgba(0,0,0,0.20);
+            transform: scale(0.95) translateY(26px);
+            transition: transform 0.24s ease;
+        }
+
+        .overlay.open .overlay-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .overlay.closing .overlay-card {
+            transform: scale(0.96) translateY(20px);
+        }
+
+        .overlay-header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            padding: 24px 26px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .overlay-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .overlay-subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.72);
+            line-height: 1.5;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.14);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .overlay-body {
+            padding: 24px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .detail-box {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .detail-box.full {
+            grid-column: span 2;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .big-stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .big-stat {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .big-stat-number {
+            font-size: 40px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .big-stat.absence .big-stat-number {
+            color: var(--danger);
+        }
+
+        .big-stat.extension .big-stat-number {
+            color: var(--warning);
+        }
+
+        .big-stat.completed .big-stat-number {
+            color: var(--success);
+        }
+
+        .big-stat.remaining .big-stat-number {
+            color: var(--mid);
+        }
+
+        .big-stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .note-box {
+            margin-top: 16px;
+            background: #eef6fb;
+            border: 1px solid #d7e7f2;
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 14px;
+            color: var(--mid);
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .date-browser {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 18px;
+        }
+
+        .date-list {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 12px;
+            max-height: 580px;
+            overflow-y: auto;
+        }
+
+        .date-item {
+            width: 100%;
+            text-align: left;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 14px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.16s ease;
+        }
+
+        .date-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .date-item:hover {
+            background: #f3f8fb;
+        }
+
+        .date-item.active {
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .date-item-day {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .date-item-date {
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .date-detail {
+            background: #f8fbfd;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .status-pill.assigned {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pill.none {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .detail-title-line {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .detail-sub-line {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.55;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 1100px) {
+            .overview-grid,
+            .layout-grid,
+            .date-browser {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 16px;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .top-actions {
+                justify-content: flex-end;
+            }
+
+            .detail-grid,
+            .big-stat-grid,
+            .map-info {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-box.full {
+                grid-column: span 1;
+            }
+
+            .system-name {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-shell">
+
+    <div class="top-bar">
+        <div class="system-brand">
+            <div class="system-name">SYSTEC</div>
+            <div class="system-subtitle">Clinical Duty Management System</div>
+        </div>
+
+        <div class="top-actions">
+            <div class="notification-area" id="notificationArea">
+                <button type="button" class="notification-toggle" id="notificationToggle">
+                    <div class="notification-icon">
+                        🔔
+                        <div class="notification-count"
+                             th:text="${notificationCount != null ? notificationCount : 2}">2</div>
+                    </div>
+                    <div class="notification-label">Notifications</div>
+                </button>
+
+                <div class="notification-drawer" id="notificationDrawer">
+                    <div class="notif-head">
+                        <div class="notif-title">Notifications</div>
+                        <div class="notif-subtitle">Duty assignments and adjustment updates will appear here.</div>
+                    </div>
+
+                    <div class="notif-list">
+                        <th:block th:if="${notifications != null and !#lists.isEmpty(notifications)}">
+                            <div class="notif-item" th:each="notif : ${notifications}">
+                                <div class="notif-item-title" th:text="${notif.title}">Duty Assigned</div>
+                                <div class="notif-item-message" th:text="${notif.message}">
+                                    You have been assigned to duty this week.
+                                </div>
+                                <div class="notif-item-time" th:text="${notif.time}">Just now</div>
+                            </div>
+                        </th:block>
+
+                        <th:block th:if="${notifications == null or #lists.isEmpty(notifications)}">
+                            <div class="notif-item">
+                                <div class="notif-item-title">Duty Assigned</div>
+                                <div class="notif-item-message">
+                                    You have been assigned to duty this week. Please check your schedule details.
+                                </div>
+                                <div class="notif-item-time">This week</div>
+                            </div>
+
+                            <div class="notif-item">
+                                <div class="notif-item-title">Duty Adjustment</div>
+                                <div class="notif-item-message">
+                                    Your duty schedule has been adjusted by the admin. Please review your updated duty date and place.
+                                </div>
+                                <div class="notif-item-time">Today</div>
+                            </div>
+
+                            <div class="notif-item">
+                                <div class="notif-item-title">Cancelled Duty</div>
+                                <div class="notif-item-message">
+                                    A duty this week has been cancelled. Please wait for further instructions.
+                                </div>
+                                <div class="notif-item-time">This week</div>
+                            </div>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-area" id="profileArea">
+                <button type="button" class="profile-toggle" id="profileToggle">
+                    <div class="profile-avatar">
+                        <img th:if="${profileImageUrl != null}" th:src="${profileImageUrl}" alt="Profile">
+                        <span th:if="${profileImageUrl == null and loggedInStudent.gender == 'Male'}">👦</span>
+                        <span th:if="${profileImageUrl == null and loggedInStudent.gender == 'Female'}">👧</span>
+                        <span th:if="${profileImageUrl == null and loggedInStudent.gender != 'Male' and loggedInStudent.gender != 'Female'}">🙂</span>
+                    </div>
+                    <div class="profile-name"
+                         th:text="${loggedInStudent.firstName + ' ' + loggedInStudent.lastName}">
+                        Student Name
+                    </div>
+                </button>
+
+                <div class="profile-drawer" id="profileDrawer">
+                    <div class="drawer-head">
+                        <div class="drawer-avatar">
+                            <img th:if="${profileImageUrl != null}" th:src="${profileImageUrl}" alt="Profile">
+                            <span th:if="${profileImageUrl == null and loggedInStudent.gender == 'Male'}">👦</span>
+                            <span th:if="${profileImageUrl == null and loggedInStudent.gender == 'Female'}">👧</span>
+                            <span th:if="${profileImageUrl == null and loggedInStudent.gender != 'Male' and loggedInStudent.gender != 'Female'}">🙂</span>
+                        </div>
+                        <div class="drawer-user-info">
+                            <div class="drawer-user-name"
+                                 th:text="${loggedInStudent.firstName + ' ' + loggedInStudent.lastName}">
+                                Student Name
+                            </div>
+                            <div class="drawer-user-role">Student Account</div>
+                        </div>
+                    </div>
+
+                    <div class="drawer-links">
+                        <a th:href="@{/profile}">Profile</a>
+                        <a th:href="@{/settings}">Settings</a>
+                        <a th:href="@{/logout}">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overview-grid">
+        <div class="mini-card" onclick="openOverlay('dateOverlay')">
+            <div class="mini-label">Current Date</div>
+            <div class="mini-value" id="currentDateDisplay">Loading...</div>
+            <div class="mini-subtext">
+                Tap to view available dates first, then check if there is an assigned duty on a specific date.
+            </div>
+        </div>
+
+        <div class="mini-card absence" onclick="openOverlay('absenceOverlay')">
+            <div class="mini-label">Absences Count</div>
+            <div class="mini-value" th:text="${absenceCount != null ? absenceCount : 0}">0</div>
+            <div class="mini-subtext">
+                Each absence is automatically converted to 2 duty extensions.
+            </div>
+        </div>
+
+        <div class="mini-card days" onclick="openOverlay('dutyDaysOverlay')">
+            <div class="mini-label">Duty Days Accomplished</div>
+            <div class="mini-value" th:text="${completedDutyDays != null ? completedDutyDays : 0}">0</div>
+            <div class="mini-subtext">
+                Completed days are counted as actual attended duties only, not multiplied by extension rules.
+            </div>
+        </div>
+    </div>
+
+    <div class="layout-grid">
+        <div class="main-card">
+            <div class="card-head">
+                <div>
+                    <div class="card-title">Duty Location Map</div>
+                    <div class="card-subtitle">Students can view the location where they are assigned on duty.</div>
+                </div>
+            </div>
+
+            <div class="map-wrap">
+                <iframe
+                    id="dutyMapFrame"
+                    class="map-frame"
+                    th:src="${assignedDutyAddress != null ? 'https://maps.google.com/maps?q=' + assignedDutyAddress + '&output=embed' : 'https://www.openstreetmap.org/export/embed.html?bbox=123.877%2C10.289%2C123.903%2C10.308&layer=mapnik&marker=10.298%2C123.889'}"
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=123.877%2C10.289%2C123.903%2C10.308&layer=mapnik&marker=10.298%2C123.889">
+                </iframe>
+            </div>
+
+            <div class="map-info">
+                <div class="map-info-box">
+                    <div class="map-info-label">Assigned Duty Place</div>
+                    <div class="map-info-value" id="mapAssignedPlace"
+                         th:text="${assignedDutyPlace != null ? assignedDutyPlace : 'No duty place assigned yet'}">
+                        No duty place assigned yet
+                    </div>
+                </div>
+
+                <div class="map-info-box">
+                    <div class="map-info-label">Assigned Address</div>
+                    <div class="map-info-value" id="mapAssignedAddress"
+                         th:text="${assignedDutyAddress != null ? assignedDutyAddress : 'Your assigned duty address will appear here once the admin sets it.'}">
+                        Your assigned duty address will appear here once the admin sets it.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="side-stack">
+            <div class="main-card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Bus Schedule</div>
+                        <div class="card-subtitle">Arrival and go time based on your assigned shift.</div>
+                    </div>
+                </div>
+
+                <div class="bus-card-content">
+                    <div class="shift-pill">
+                        Shift:
+                        <span id="shiftLabel"
+                              th:text="${assignedShift != null ? assignedShift : 'Morning'}">Morning</span>
+                    </div>
+
+                    <div class="bus-time-box">
+                        <div class="bus-time-label">Bus Arrival on School</div>
+                        <div class="bus-time-value" id="busArrivalTime">--:--</div>
+                    </div>
+
+                    <div class="bus-time-box">
+                        <div class="bus-time-label">Bus Go Time</div>
+                        <div class="bus-time-value" id="busGoTime">--:--</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Quick Summary</div>
+                        <div class="card-subtitle">Live summary of your current student duty status.</div>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-row">
+                        <div>
+                            <div class="summary-row-label">Absences</div>
+                            <div class="summary-row-value" th:text="${absenceCount != null ? absenceCount : 0}">0</div>
+                        </div>
+                        <div>
+                            <div class="summary-row-label">Extensions</div>
+                            <div class="summary-row-value" th:text="${dutyExtensionDays != null ? dutyExtensionDays : 0}">0</div>
+                        </div>
+                    </div>
+                    <div class="summary-row" style="margin-top: 12px;">
+                        <div>
+                            <div class="summary-row-label">Completed Days</div>
+                            <div class="summary-row-value" th:text="${completedDutyDays != null ? completedDutyDays : 0}">0</div>
+                        </div>
+                        <div>
+                            <div class="summary-row-label">Remaining Days</div>
+                            <div class="summary-row-value" th:text="${remainingDutyDays != null ? remainingDutyDays : 0}">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="shiftData"
+                 th:attr="data-shift=${assignedShift != null ? assignedShift : 'Morning'}"
+                 style="display:none;"></div>
+
+            <div id="dutyScheduleData" style="display:none;">
+                <th:block th:if="${studentDutySchedules != null and !#lists.isEmpty(studentDutySchedules)}">
+                    <div th:each="duty : ${studentDutySchedules}"
+                         class="duty-item"
+                         th:attr="data-date=${duty.date},
+                                  data-place=${duty.place},
+                                  data-address=${duty.address},
+                                  data-shift=${duty.shift},
+                                  data-reporting=${duty.reportingTime},
+                                  data-end=${duty.endTime},
+                                  data-ci=${duty.clinicalInstructor},
+                                  data-status=${duty.status}">
+                    </div>
+                </th:block>
+
+                <th:block th:if="${studentDutySchedules == null or #lists.isEmpty(studentDutySchedules)}">
+                    <div class="duty-item"
+                         th:attr="data-date=${assignedDutyDate != null ? assignedDutyDate : ''},
+                                  data-place=${assignedDutyPlace != null ? assignedDutyPlace : ''},
+                                  data-address=${assignedDutyAddress != null ? assignedDutyAddress : ''},
+                                  data-shift=${assignedShift != null ? assignedShift : ''},
+                                  data-reporting=${assignedReportingTime != null ? assignedReportingTime : ''},
+                                  data-end=${assignedEndTime != null ? assignedEndTime : ''},
+                                  data-ci=${assignedClinicalInstructor != null ? assignedClinicalInstructor : ''},
+                                  data-status=${assignedDutyPlace != null ? 'ASSIGNED' : ''}">
+                    </div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DATE OVERLAY -->
+<div class="overlay" id="dateOverlay">
+    <div class="overlay-card">
+        <div class="overlay-header">
+            <div>
+                <div class="overlay-title">Duty Dates</div>
+            </div>
+            <button class="back-btn" type="button" onclick="closeOverlay('dateOverlay')">← Back</button>
+        </div>
+
+        <div class="overlay-body">
+            <div class="date-browser">
+                <div class="date-list" id="dateList"></div>
+
+                <div class="date-detail">
+                    <div id="dateStatusPill" class="status-pill none">No Duty Assigned</div>
+                    <div class="detail-title-line" id="selectedDateTitle">Select a date</div>
+                    <div class="detail-sub-line" id="selectedDateSub">
+                        Select a date from the list to view duty details for that specific day.
+                    </div>
+
+                    <div class="detail-grid">
+                        <div class="detail-box">
+                            <div class="detail-label">Duty Status</div>
+                            <div class="detail-value" id="detailDutyStatus">No duty assigned</div>
+                        </div>
+
+                        <div class="detail-box">
+                            <div class="detail-label">Specific Duty Place</div>
+                            <div class="detail-value" id="detailDutyPlace">No duty place assigned</div>
+                        </div>
+
+                        <div class="detail-box">
+                            <div class="detail-label">Assigned Address</div>
+                            <div class="detail-value" id="detailDutyAddress">No address available</div>
+                        </div>
+
+                        <div class="detail-box">
+                            <div class="detail-label">Shift</div>
+                            <div class="detail-value" id="detailShift">No shift assigned</div>
+                        </div>
+
+                        <div class="detail-box">
+                            <div class="detail-label">Reporting Time</div>
+                            <div class="detail-value" id="detailReporting">No reporting time</div>
+                        </div>
+
+                        <div class="detail-box">
+                            <div class="detail-label">End Time</div>
+                            <div class="detail-value" id="detailEnd">No end time</div>
+                        </div>
+
+                        <div class="detail-box full">
+                            <div class="detail-label">Assigned Clinical Instructor</div>
+                            <div class="detail-value" id="detailCI">No clinical instructor assigned</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ABSENCE OVERLAY -->
+<div class="overlay" id="absenceOverlay">
+    <div class="overlay-card">
+        <div class="overlay-header">
+            <div>
+                <div class="overlay-title">Absences Summary</div>
+                <div class="overlay-subtitle">
+                    This shows your total absences and the equivalent duty extensions. Each absence is equal to 2 extensions.
+                </div>
+            </div>
+            <button class="back-btn" type="button" onclick="closeOverlay('absenceOverlay')">← Back</button>
+        </div>
+
+        <div class="overlay-body">
+            <div class="big-stat-grid">
+                <div class="big-stat absence">
+                    <div class="big-stat-number" th:text="${absenceCount != null ? absenceCount : 0}">0</div>
+                    <div class="big-stat-label">Total number of absences recorded for this student.</div>
+                </div>
+
+                <div class="big-stat extension">
+                    <div class="big-stat-number" th:text="${dutyExtensionDays != null ? dutyExtensionDays : 0}">0</div>
+                    <div class="big-stat-label">Equivalent duty extensions to be completed by the student.</div>
+                </div>
+            </div>
+
+            <div class="note-box">
+                Extension formula: total absences × <span th:text="${extensionMultiplier != null ? extensionMultiplier : 2}">2</span>. Example: 3 absences = 6 extensions.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DUTY DAYS OVERLAY -->
+<div class="overlay" id="dutyDaysOverlay">
+    <div class="overlay-card">
+        <div class="overlay-header">
+            <div>
+                <div class="overlay-title">Duty Days Progress</div>
+                <div class="overlay-subtitle">
+                    Completed duty days are actual attended duties only. Extension days are added separately from absences.
+                </div>
+            </div>
+            <button class="back-btn" type="button" onclick="closeOverlay('dutyDaysOverlay')">← Back</button>
+        </div>
+
+        <div class="overlay-body">
+            <div class="big-stat-grid">
+                <div class="big-stat completed">
+                    <div class="big-stat-number" th:text="${completedDutyDays != null ? completedDutyDays : 0}">0</div>
+                    <div class="big-stat-label">Number of duty days already accomplished by the student.</div>
+                </div>
+
+                <div class="big-stat remaining">
+                    <div class="big-stat-number" th:text="${remainingDutyDays != null ? remainingDutyDays : 0}">0</div>
+                    <div class="big-stat-label">Remaining duty days still needed for completion.</div>
+                </div>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-box">
+                    <div class="detail-label">Base Required Duty Days</div>
+                    <div class="detail-value" th:text="${baseRequiredDutyDays != null ? baseRequiredDutyDays : requiredDutyDays}">0</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Completed Duty Days</div>
+                    <div class="detail-value" th:text="${completedDutyDays != null ? completedDutyDays : 0}">0</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Extensions from Absences</div>
+                    <div class="detail-value" th:text="${dutyExtensionDays != null ? dutyExtensionDays : 0}">0</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Total Required Including Extensions</div>
+                    <div class="detail-value" th:text="${totalRequiredDutyDays != null ? totalRequiredDutyDays : requiredDutyDays}">0</div>
+                </div>
+            </div>
+
+            <div class="note-box">
+                Keep checking this page as your duty progress updates. Completed days increase only when duties are marked present/completed. The ×2 rule applies only to absences, not to completed days.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const notificationArea = document.getElementById('notificationArea');
+    const notificationToggle = document.getElementById('notificationToggle');
+    const profileArea = document.getElementById('profileArea');
+    const profileToggle = document.getElementById('profileToggle');
+
+    notificationToggle.addEventListener('click', function (event) {
+        event.stopPropagation();
+        notificationArea.classList.toggle('open');
+        profileArea.classList.remove('open');
+    });
+
+    profileToggle.addEventListener('click', function (event) {
+        event.stopPropagation();
+        profileArea.classList.toggle('open');
+        notificationArea.classList.remove('open');
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!notificationArea.contains(event.target)) {
+            notificationArea.classList.remove('open');
+        }
+
+        if (!profileArea.contains(event.target)) {
+            profileArea.classList.remove('open');
+        }
+    });
+
+    function openOverlay(id) {
+        const overlay = document.getElementById(id);
+        overlay.classList.remove('closing');
+        overlay.classList.add('open');
+    }
+
+    function closeOverlay(id) {
+        const overlay = document.getElementById(id);
+        overlay.classList.add('closing');
+        setTimeout(() => {
+            overlay.classList.remove('open');
+            overlay.classList.remove('closing');
+        }, 220);
+    }
+
+    document.querySelectorAll('.overlay').forEach(function (overlay) {
+        overlay.addEventListener('click', function (event) {
+            if (event.target === overlay) {
+                closeOverlay(overlay.id);
+            }
+        });
+    });
+
+    const currentDateDisplay = document.getElementById('currentDateDisplay');
+    const now = new Date();
+
+    const readableDate = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+
+    currentDateDisplay.textContent = readableDate;
+
+    const shiftData = document.getElementById('shiftData');
+    const shiftRaw = (shiftData.dataset.shift || 'Morning').toLowerCase();
+
+    const schedules = {
+        midnight: { arrival: '10:30 PM', go: '11:00 PM' },
+        morning: { arrival: '5:30 AM', go: '6:00 AM' },
+        afternoon: { arrival: '11:30 AM', go: '12:00 PM' },
+        evening: { arrival: '4:30 PM', go: '5:00 PM' }
+    };
+
+    const matchedSchedule = schedules[shiftRaw] || schedules.morning;
+    document.getElementById('busArrivalTime').textContent = matchedSchedule.arrival;
+    document.getElementById('busGoTime').textContent = matchedSchedule.go;
+
+    function normalizeDateKey(value) {
+        if (!value) return '';
+        const trimmed = String(value).trim();
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+            return trimmed;
+        }
+
+        const parsed = new Date(trimmed);
+        if (!isNaN(parsed.getTime())) {
+            const year = parsed.getFullYear();
+            const month = String(parsed.getMonth() + 1).padStart(2, '0');
+            const day = String(parsed.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        return trimmed.toLowerCase();
+    }
+
+    const dutyNodes = document.querySelectorAll('#dutyScheduleData .duty-item');
+    const dutyMap = {};
+
+    dutyNodes.forEach(node => {
+        const key = normalizeDateKey(node.dataset.date);
+        if (key) {
+            dutyMap[key] = {
+                status: node.dataset.status || 'ASSIGNED',
+                place: node.dataset.place || '',
+                address: node.dataset.address || '',
+                shift: node.dataset.shift || '',
+                reporting: node.dataset.reporting || '',
+                end: node.dataset.end || '',
+                ci: node.dataset.ci || ''
+            };
+        }
+    });
+
+    const dateList = document.getElementById('dateList');
+    const dateStatusPill = document.getElementById('dateStatusPill');
+    const selectedDateTitle = document.getElementById('selectedDateTitle');
+    const selectedDateSub = document.getElementById('selectedDateSub');
+    const detailDutyStatus = document.getElementById('detailDutyStatus');
+    const detailDutyPlace = document.getElementById('detailDutyPlace');
+    const detailDutyAddress = document.getElementById('detailDutyAddress');
+    const detailShift = document.getElementById('detailShift');
+    const detailReporting = document.getElementById('detailReporting');
+    const detailEnd = document.getElementById('detailEnd');
+    const detailCI = document.getElementById('detailCI');
+    const dutyMapFrame = document.getElementById('dutyMapFrame');
+    const mapAssignedPlace = document.getElementById('mapAssignedPlace');
+    const mapAssignedAddress = document.getElementById('mapAssignedAddress');
+
+    function updateMapForDuty(duty) {
+        if (!dutyMapFrame) return;
+        if (duty && duty.address) {
+            dutyMapFrame.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(duty.address) + '&output=embed';
+            if (mapAssignedPlace) mapAssignedPlace.textContent = duty.place || 'Duty place not specified';
+            if (mapAssignedAddress) mapAssignedAddress.textContent = duty.address;
+        } else {
+            if (mapAssignedPlace) mapAssignedPlace.textContent = 'No duty place assigned yet';
+            if (mapAssignedAddress) mapAssignedAddress.textContent = 'Your assigned duty address will appear here once the admin sets it.';
+        }
+    }
+
+    const generatedDates = [];
+    for (let i = 0; i < 14; i++) {
+        const date = new Date();
+        date.setDate(now.getDate() + i);
+
+        const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        const dayLabel = date.toLocaleDateString('en-US', { weekday: 'long' });
+        const dateLabel = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+        generatedDates.push({
+            iso: iso,
+            dayLabel: dayLabel,
+            dateLabel: dateLabel
+        });
+    }
+
+    function showDateDetails(dateObj, clickedButton) {
+        document.querySelectorAll('.date-item').forEach(btn => btn.classList.remove('active'));
+        if (clickedButton) clickedButton.classList.add('active');
+
+        const duty = dutyMap[dateObj.iso];
+        selectedDateTitle.textContent = dateObj.dateLabel;
+
+        if (duty) {
+            dateStatusPill.textContent = 'Duty Assigned';
+            dateStatusPill.className = 'status-pill assigned';
+            selectedDateSub.textContent = 'A duty is assigned on this specific date.';
+            detailDutyStatus.textContent = duty.status || 'Assigned';
+            detailDutyPlace.textContent = duty.place || 'Duty place not specified';
+            detailDutyAddress.textContent = duty.address || 'No address available';
+            detailShift.textContent = duty.shift || 'No shift assigned';
+            detailReporting.textContent = duty.reporting || 'No reporting time';
+            detailEnd.textContent = duty.end || 'No end time';
+            detailCI.textContent = duty.ci || 'No clinical instructor assigned';
+            updateMapForDuty(duty);
+        } else {
+            dateStatusPill.textContent = 'No Duty Assigned';
+            dateStatusPill.className = 'status-pill none';
+            selectedDateSub.textContent = 'There is no assigned duty on this specific date.';
+            detailDutyStatus.textContent = 'No duty assigned';
+            detailDutyPlace.textContent = 'No duty place assigned';
+            detailDutyAddress.textContent = 'No address available';
+            detailShift.textContent = 'No shift assigned';
+            detailReporting.textContent = 'No reporting time';
+            detailEnd.textContent = 'No end time';
+            detailCI.textContent = 'No clinical instructor assigned';
+            updateMapForDuty(null);
+        }
+    }
+
+    generatedDates.forEach((dateObj, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'date-item';
+        btn.innerHTML = `
+            <div class="date-item-day">${dateObj.dayLabel}</div>
+            <div class="date-item-date">${dateObj.dateLabel}</div>
+        `;
+        btn.addEventListener('click', function () {
+            showDateDetails(dateObj, btn);
+        });
+        dateList.appendChild(btn);
+
+        if (index === 0) {
+            showDateDetails(dateObj, btn);
+        }
+    });
+</script>
+</body>
+</html>

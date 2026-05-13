@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Signup</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy: #0f2027;
+            --mid: #203a43;
+            --teal: #2c5364;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(56,189,248,0.10), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(44,83,100,0.12), transparent 35%),
+                var(--bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .container {
+            background: var(--card);
+            width: 100%;
+            max-width: 470px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 50px rgba(15, 32, 39, 0.12);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            padding: 26px 28px;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.4px;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.72);
+        }
+
+        .form-body {
+            padding: 28px;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .row .input-group {
+            flex: 1;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 7px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: #f8fbfd;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(44, 83, 100, 0.10);
+            background: #ffffff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px 16px;
+            background: linear-gradient(135deg, var(--mid) 0%, var(--teal) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 14px;
+            font-family: inherit;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(32, 58, 67, 0.22);
+            transition: opacity 0.18s, transform 0.14s, background 0.18s;
+        }
+
+        .btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .btn.error-state {
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+            animation: shake 0.45s ease-in-out 0s 4;
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 14px;
+        }
+
+        .back a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            transition: color 0.18s;
+        }
+
+        .back a:hover {
+            color: var(--teal);
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: -4px;
+            margin-bottom: 10px;
+        }
+
+        .hidden-error {
+            display: none;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+
+        @media (max-width: 560px) {
+            .form-body {
+                padding: 22px 20px;
+            }
+
+            .header {
+                padding: 22px 20px;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title">Student Registration</div>
+        <div class="subtitle">Create your student account</div>
+    </div>
+
+    <div class="form-body">
+        <!-- kept for backend error detection only -->
+        <div th:if="${error}" class="hidden-error" id="backendError" th:text="${error}"></div>
+
+        <form th:action="@{/studentSignUp}" method="post" th:object="${student}" id="studentSignupForm">
+
+            <div class="row">
+                <div class="input-group">
+                    <label>First Name</label>
+                    <input type="text" th:field="*{firstName}" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Last Name</label>
+                    <input type="text" th:field="*{lastName}" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" th:field="*{emailAddress}" required>
+            </div>
+
+            <div class="input-group">
+                <label>Gender</label>
+                <select th:field="*{gender}">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Student ID Number</label>
+                <input type="number" th:field="*{idNumber}" required>
+            </div>
+
+            <div class="input-group">
+                <label>Year Level</label>
+                <select th:field="*{yearLevel}">
+                    <option value="">Select Year</option>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Section</label>
+                <select id="sectionId" name="sectionId">
+                    <option value="">Select Section</option>
+                    <option th:each="section : ${sections}"
+                            th:value="${section.sectionId}"
+                            th:data-year="${section.yearLevel}"
+                            th:text="${section.displayName}">3 Year - Section A</option>
+                </select>
+                <div class="helper-text">The admin must create the section and its 4 clusters first.</div>
+            </div>
+
+            <div class="input-group">
+                <label>Cluster</label>
+                <select id="clusterId" name="clusterId">
+                    <option value="">Select Cluster</option>
+                    <option th:each="cluster : ${clusters}"
+                            th:value="${cluster.clusterIdNumber}"
+                            th:data-section="${cluster.section != null ? cluster.section.sectionId : ''}"
+                            th:text="${cluster.displayName}">3 Year - Section A - Cluster 1</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" th:field="*{username}" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" th:field="*{password}" id="password" required>
+            </div>
+
+            <div class="input-group">
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required>
+            </div>
+
+            <input type="hidden" th:field="*{enrollmentStatus}" value="true"/>
+
+            <button type="submit" class="btn" id="createAccountBtn">Create Student Account</button>
+        </form>
+
+        <div class="back">
+            <a href="/">Back to Login</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("studentSignupForm");
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const createAccountBtn = document.getElementById("createAccountBtn");
+    const backendError = document.getElementById("backendError");
+
+    const defaultButtonText = "Create Student Account";
+    let resetTimer = null;
+    const sectionSelect = document.getElementById("sectionId");
+    const clusterSelect = document.getElementById("clusterId");
+
+    function filterClustersBySection() {
+        if (!sectionSelect || !clusterSelect) return;
+        const selectedSection = sectionSelect.value;
+        Array.from(clusterSelect.options).forEach((option, index) => {
+            if (index === 0) {
+                option.hidden = false;
+                return;
+            }
+            option.hidden = selectedSection && option.dataset.section !== selectedSection;
+        });
+        clusterSelect.value = "";
+    }
+
+    sectionSelect?.addEventListener("change", filterClustersBySection);
+    filterClustersBySection();
+
+
+    function showButtonError(message) {
+        clearTimeout(resetTimer);
+
+        createAccountBtn.textContent = message;
+        createAccountBtn.classList.add("error-state");
+
+        resetTimer = setTimeout(() => {
+            createAccountBtn.textContent = defaultButtonText;
+            createAccountBtn.classList.remove("error-state");
+        }, 4000);
+    }
+
+    form.addEventListener("submit", function (event) {
+        if (password.value !== confirmPassword.value) {
+            event.preventDefault();
+            showButtonError("Passwords do not match");
+        }
+    });
+
+    if (backendError && backendError.textContent.trim() !== "") {
+        showButtonError(backendError.textContent.trim());
+    }
+</script>
+</body>
+</html>
